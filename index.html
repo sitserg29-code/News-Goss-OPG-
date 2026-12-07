@@ -3,768 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Grand News 2.1.9 — Discord GOS</title>
-  <style>
-    :root {
-      --cyan: #00d4c8;
-      --cyan-dark: #00b8ae;
-      --cyan-light: #e0fffd;
-      --bg: #00cfc4;
-      --sidebar: #00c4b8;
-      --header: #0d0d0d;
-      --card: #ffffff;
-      --text: #1a1a1a;
-      --muted: #666;
-      --border: #e0e0e0;
-      --danger: #ff4d4d;
-      --success: #22c55e;
-      --yellow: #f59e0b;
-      --purple: #8b5cf6;
-      --blue: #3b82f6;
-      --red: #ef4444;
-      --orange: #f97316;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* Header */
-    .header {
-      background: var(--header);
-      color: white;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .logo {
-      width: 34px;
-      height: 34px;
-      background: linear-gradient(135deg, #00d4c8, #00a89e);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 18px;
-      color: white;
-    }
-
-    .header-title {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .admin-badge {
-      background: #1a1a1a;
-      border: 1px solid #333;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .admin-badge span {
-      width: 8px;
-      height: 8px;
-      background: var(--cyan);
-      border-radius: 50%;
-    }
-
-    /* Layout */
-    .layout {
-      display: flex;
-      min-height: calc(100vh - 52px);
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 220px;
-      background: var(--sidebar);
-      padding: 16px 0;
-      flex-shrink: 0;
-      transition: transform 0.25s ease;
-    }
-
-    .sidebar-title {
-      color: white;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      padding: 0 16px 12px;
-      opacity: 0.9;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 16px;
-      color: rgba(255,255,255,0.85);
-      font-size: 14px;
-      cursor: pointer;
-      transition: all 0.15s;
-      border-left: 3px solid transparent;
-    }
-
-    .nav-item:hover {
-      background: rgba(255,255,255,0.1);
-      color: white;
-    }
-
-    .nav-item.active {
-      background: rgba(255,255,255,0.18);
-      color: white;
-      border-left-color: white;
-      font-weight: 600;
-    }
-
-    .nav-item svg {
-      width: 18px;
-      height: 18px;
-      opacity: 0.9;
-    }
-
-    /* Main */
-    .main {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      max-width: 100%;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      overflow: hidden;
-    }
-
-    .card-header {
-      padding: 16px 18px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card-title::before {
-      content: "";
-      width: 4px;
-      height: 18px;
-      background: var(--cyan);
-      border-radius: 2px;
-    }
-
-    .card-body {
-      padding: 16px 18px 20px;
-    }
-
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 4px;
-      margin-bottom: 16px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .tab {
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
-      cursor: pointer;
-      background: #f3f4f6;
-      color: #555;
-      border: none;
-      transition: all 0.15s;
-    }
-
-    .tab.active {
-      background: var(--cyan);
-      color: white;
-    }
-
-    /* Form */
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #333;
-    }
-
-    .form-label span {
-      font-weight: 400;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    input[type="text"],
-    textarea,
-    select {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1.5px solid #e5e7eb;
-      border-radius: 9px;
-      font-size: 14px;
-      font-family: inherit;
-      transition: border-color 0.15s, box-shadow 0.15s;
-      background: #fafafa;
-    }
-
-    input:focus,
-    textarea:focus,
-    select:focus {
-      outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(0, 212, 200, 0.15);
-      background: white;
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    /* Role / Mention builder */
-    .mention-builder {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .mention-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      color: white;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .mention-chip .remove {
-      opacity: 0.7;
-      font-size: 14px;
-      line-height: 1;
-    }
-
-    .mention-chip .remove:hover {
-      opacity: 1;
-    }
-
-    /* Role select dropdown */
-    .role-select-wrap {
-      position: relative;
-    }
-
-    .role-select-trigger {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 13px;
-      border: 1.5px solid #e5e7eb;
-      border-radius: 9px;
-      background: #fafafa;
-      cursor: pointer;
-      font-size: 14px;
-      transition: border-color 0.15s, box-shadow 0.15s;
-      min-height: 44px;
-    }
-
-    .role-select-trigger:hover {
-      border-color: var(--cyan);
-    }
-
-    .role-select-value {
-      color: var(--text, #555);
-      display: flex;
-      align-items: center;
-      font-weight: 650;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    .role-select-trigger.has-selection {
-      border-width: 2px;
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--selected-role-color, #64748b) 22%, transparent);
-      background: color-mix(in srgb, var(--selected-role-color, #64748b) 17%, var(--card, #fff));
-    }
-    .role-select-trigger.has-selection .role-select-value { color: var(--text, #222); }
-
-    .role-select-arrow {
-      color: #999;
-      font-size: 12px;
-    }
-
-    .role-select-dropdown {
-      color: #20252b;
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
-      background: white;
-      border: 1.5px solid #e5e7eb;
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-      z-index: 50;
-      max-height: 260px;
-      overflow-y: auto;
-    }
-
-    .role-select-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      cursor: pointer;
-      font-size: 14px;
-      transition: background 0.12s;
-    }
-
-    .role-select-option:hover {
-      background: #f0fffe;
-    }
-
-    .role-select-option:first-child {
-      border-radius: 10px 10px 0 0;
-    }
-
-    .role-select-option:last-child {
-      border-radius: 0 0 10px 10px;
-    }
-
-    .role-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .role-name {
-      flex: 1;
-    }
-
-    .role-id-badge {
-      font-size: 10px;
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 600;
-    }
-
-    .role-hidden-input {
-      display: none;
-    }
-
-    .role-select-manual {
-      border-top: 1px solid #eee;
-      color: #666;
-    }
-
-    /* Валидация — ошибки */
-    .field-error {
-      border-color: #ef4444 !important;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
-    }
-
-    .error-msg {
-      color: #ef4444;
-      font-size: 12px;
-      margin-top: 4px;
-      font-weight: 500;
-    }
-
-    .color-picker {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .color-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.15s;
-    }
-
-    .color-btn:hover,
-    .color-btn.active {
-      transform: scale(1.15);
-      border-color: #333;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 11px 18px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      transition: all 0.15s;
-      font-family: inherit;
-    }
-
-    .btn-primary {
-      background: var(--cyan);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background: var(--cyan-dark);
-    }
-
-    .btn-secondary {
-      background: #f3f4f6;
-      color: #333;
-    }
-
-    .btn-secondary:hover {
-      background: #e5e7eb;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: white;
-    }
-
-    .btn-block {
-      width: 100%;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
-
-    /* Preview */
-    .preview-box {
-      background: #313338;
-      border-radius: 10px;
-      padding: 16px;
-      color: #dbdee1;
-      font-size: 15px;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      word-break: break-word;
-      min-height: 120px;
-      font-family: "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    }
-
-    .preview-box .discord-mention {
-      background: rgba(88, 101, 242, 0.3);
-      color: #c9cdfb;
-      padding: 0 4px;
-      border-radius: 3px;
-      font-weight: 500;
-    }
-
-    .preview-box .role-mention {
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 500;
-      color: white;
-    }
-
-    .preview-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    /* History list */
-    .history-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      cursor: pointer;
-      transition: border-color 0.15s;
-      border-left: 4px solid var(--cyan);
-    }
-
-    .history-item:hover {
-      border-color: var(--cyan);
-    }
-
-    .history-item .meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .history-item .text {
-      font-size: 13px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* Mobile sidebar toggle */
-    .menu-btn {
-      display: none;
-      background: none;
-      border: none;
-      color: white;
-      font-size: 22px;
-      padding: 4px 8px;
-      cursor: pointer;
-    }
-
-    .overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.4);
-      z-index: 90;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .sidebar {
-        position: fixed;
-        left: 0;
-        top: 52px;
-        bottom: 0;
-        z-index: 95;
-        transform: translateX(-100%);
-      }
-
-      .sidebar.open {
-        transform: translateX(0);
-      }
-
-      .menu-btn {
-        display: block;
-      }
-
-      .overlay.show {
-        display: block;
-      }
-
-      .main {
-        padding: 12px;
-      }
-
-      .card-body {
-        padding: 14px;
-      }
-
-      .btn-row {
-        flex-direction: column;
-      }
-
-      .btn-row .btn {
-        width: 100%;
-      }
-    }
-
-    /* Helpers */
-    .hidden { display: none !important; }
-    .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 12px; }
-    .mb-2 { margin-bottom: 8px; }
-    .text-muted { color: var(--muted); font-size: 13px; }
-    .flex { display: flex; gap: 8px; align-items: center; }
-    .flex-1 { flex: 1; }
-
-    /* Template cards */
-    .template-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 500px) {
-      .template-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .template-card {
-      border: 1.5px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 14px;
-      cursor: pointer;
-      transition: all 0.15s;
-      background: #fafafa;
-    }
-
-    .template-card:hover,
-    .template-card.active {
-      border-color: var(--cyan);
-      background: #f0fffe;
-    }
-
-    .template-card h4 {
-      font-size: 14px;
-      margin-bottom: 4px;
-    }
-
-    .template-card p {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: var(--toast-bottom, 24px);
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: #1a1a1a;
-      color: white;
-      padding: 12px 22px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 500;
-      z-index: 200;
-      transition: transform 0.3s ease;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Mobile keyboard / visual viewport support */
-    #previewSection.keyboard-docked {
-      position: sticky;
-      bottom: 10px;
-      z-index: 150;
-      max-height: min(58vh, 520px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding: 10px;
-      margin-left: -10px;
-      margin-right: -10px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--card);
-      box-shadow: 0 8px 26px rgba(0,0,0,.2);
-      scroll-margin-bottom: 16px;
-    }
-    #previewSection.keyboard-docked .preview-box {
-      max-height: 28vh;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-    .toast { max-width: calc(100vw - 28px); text-align: center; }
-
-    /* Dragnirs Generator 2.0.1 additions */
-    .v2-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-    .v2-tools input,.v2-tools select{flex:1;min-width:160px}
-    .v2-panel{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}
-    .v2-panel h3{font-size:15px;margin-bottom:8px}
-    .v2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-    .v2-stat{background:#f8fafc;border:1px solid var(--border);padding:14px;border-radius:10px}
-    .v2-stat strong{font-size:22px;display:block;margin-bottom:4px}
-    .v2-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-    .v2-toolbar button{border:1px solid #d1d5db;background:white;border-radius:7px;padding:7px 10px;font-weight:600;cursor:pointer}
-    .v2-toolbar button:active{background:#e0fffd}
-    .v2-output{white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px;font-family:inherit}
-    .v2-note{font-size:12px;color:var(--muted);line-height:1.5}
-    .v2-item{border:1px solid var(--border);padding:12px;border-radius:9px;margin:8px 0;background:#fff}
-    .v2-item-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-    .v2-item-actions button{padding:6px 9px;border:1px solid var(--border);background:#fff;border-radius:7px;cursor:pointer}
-    body.theme-dark{--bg:#101820;--sidebar:#132b35;--card:#18252d;--text:#e8f1f5;--muted:#a8b7c0;--border:#30414b}
-    body.theme-dark .template-card,body.theme-dark .v2-panel,body.theme-dark .v2-stat,body.theme-dark .v2-item,body.theme-dark .v2-output{background:#202f38;color:#e8f1f5;border-color:#3a4b55}
-    body.theme-dark input,body.theme-dark textarea,body.theme-dark select{background:#14232b;color:#e8f1f5;border-color:#43545e}
-    body.theme-dark .role-select-trigger{background:#14232b;border-color:#43545e}
-    body.theme-dark .role-select-dropdown{background:#18252d;color:#e8f1f5;border-color:#43545e}
-    body.theme-dark .role-select-option:hover{background:#263b45}
-    body.theme-dark .role-select-manual{color:#c4d0d6;border-top-color:#43545e}
-    body.theme-dark .v2-toolbar button,body.theme-dark .v2-item-actions button{background:#263842;color:#e8f1f5;border-color:#43545e}
-    body.theme-dark .template-card p{color:#b4c1c8}
-    body.theme-light{--bg:#eef2f6;--sidebar:#263746;--header:#101820;--card:#fff;--text:#17212b;--muted:#667482;--border:#d9e0e7}
-    .template-card{position:relative;padding-right:42px}
-    .favorite-toggle{position:absolute;right:10px;top:10px;border:0;background:transparent;font-size:20px;cursor:pointer;color:#d1a400;padding:3px}
-    .template-card .template-card-title{font-weight:700}
-    .field-hint{font-size:11px;color:var(--muted);margin-top:4px}
-    @media(max-width:520px){.v2-grid{grid-template-columns:1fr}.v2-tools{flex-direction:column}.v2-tools input,.v2-tools select{width:100%}}
-
-    /* 2.1.8: editor history controls; mobile bottom dock removed */
-    .editor-history-tools{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
-    .editor-history-tools button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:8px 12px;font-weight:600}
-
-  </style>
-</head>
+  <title>Grand News 2.1.9 — Discord GOS</title><style>
+:root{--cyan:#00d4c8;--cyan-dark:#00b8ae;--cyan-light:#e0fffd;--bg:#00cfc4;--sidebar:#00c4b8;--header:#0d0d0d;--card:#ffffff;--text:#1a1a1a;--muted:#666;--border:#e0e0e0;--danger:#ff4d4d;--success:#22c55e;--yellow:#f59e0b;--purple:#8b5cf6;--blue:#3b82f6;--red:#ef4444;--orange:#f97316;}*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}.header{background:var(--header);color:white;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:sticky;top:0;z-index:100;}.header-left{display:flex;align-items:center;gap:10px;}.logo{width:34px;height:34px;background:linear-gradient(135deg,#00d4c8,#00a89e);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:white;}.header-title{font-size:15px;font-weight:600;letter-spacing:0.5px;}.header-right{display:flex;align-items:center;gap:10px;}.admin-badge{background:#1a1a1a;border:1px solid #333;padding:4px 10px;border-radius:6px;font-size:12px;display:flex;align-items:center;gap:6px;}.admin-badge span{width:8px;height:8px;background:var(--cyan);border-radius:50%;}.layout{display:flex;min-height:calc(100vh - 52px);}.sidebar{width:220px;background:var(--sidebar);padding:16px 0;flex-shrink:0;transition:transform 0.25s ease;}.sidebar-title{color:white;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:0 16px 12px;opacity:0.9;}.nav-item{display:flex;align-items:center;gap:10px;padding:11px 16px;color:rgba(255,255,255,0.85);font-size:14px;cursor:pointer;transition:all 0.15s;border-left:3px solid transparent;}.nav-item:hover{background:rgba(255,255,255,0.1);color:white;}.nav-item.active{background:rgba(255,255,255,0.18);color:white;border-left-color:white;font-weight:600;}.nav-item svg{width:18px;height:18px;opacity:0.9;}.main{flex:1;padding:16px;overflow-y:auto;max-width:100%;}.card{background:var(--card);border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);overflow:hidden;}.card-header{padding:16px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}.card-title{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;}.card-title::before{content:"";width:4px;height:18px;background:var(--cyan);border-radius:2px;}.card-body{padding:16px 18px 20px;}.tabs{display:flex;gap:4px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}.tab{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;background:#f3f4f6;color:#555;border:none;transition:all 0.15s;}.tab.active{background:var(--cyan);color:white;}.form-group{margin-bottom:14px;}.form-label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#333;}.form-label span{font-weight:400;color:var(--muted);font-size:12px;}input[type="text"],textarea,select{width:100%;padding:11px 13px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:14px;font-family:inherit;transition:border-color 0.15s,box-shadow 0.15s;background:#fafafa;}input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,212,200,0.15);background:white;}textarea{min-height:90px;resize:vertical;}.mention-builder{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}.mention-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:500;color:white;cursor:pointer;user-select:none;}.mention-chip .remove{opacity:0.7;font-size:14px;line-height:1;}.mention-chip .remove:hover{opacity:1;}.role-select-wrap{position:relative;}.role-select-trigger{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border:1.5px solid #e5e7eb;border-radius:9px;background:#fafafa;cursor:pointer;font-size:14px;transition:border-color 0.15s,box-shadow 0.15s;min-height:44px;}.role-select-trigger:hover{border-color:var(--cyan);}.role-select-value{color:var(--text,#555);display:flex;align-items:center;font-weight:650;min-width:0;overflow-wrap:anywhere;}.role-select-trigger.has-selection{border-width:2px;box-shadow:0 0 0 2px color-mix(in srgb,var(--selected-role-color,#64748b) 22%,transparent);background:color-mix(in srgb,var(--selected-role-color,#64748b) 17%,var(--card,#fff));}.role-select-trigger.has-selection .role-select-value{color:var(--text,#222);}.role-select-arrow{color:#999;font-size:12px;}.role-select-dropdown{color:#20252b;position:absolute;top:calc(100% + 4px);left:0;right:0;background:white;border:1.5px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.12);z-index:50;max-height:260px;overflow-y:auto;}.role-select-option{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;font-size:14px;transition:background 0.12s;}.role-select-option:hover{background:#f0fffe;}.role-select-option:first-child{border-radius:10px 10px 0 0;}.role-select-option:last-child{border-radius:0 0 10px 10px;}.role-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}.role-name{flex:1;}.role-id-badge{font-size:10px;background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:4px;font-weight:600;}.role-hidden-input{display:none;}.role-select-manual{border-top:1px solid #eee;color:#666;}.field-error{border-color:#ef4444 !important;box-shadow:0 0 0 3px rgba(239,68,68,0.15) !important;}.error-msg{color:#ef4444;font-size:12px;margin-top:4px;font-weight:500;}.color-picker{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}.color-btn{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform 0.15s;}.color-btn:hover,.color-btn.active{transform:scale(1.15);border-color:#333;}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border-radius:9px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all 0.15s;font-family:inherit;}.btn-primary{background:var(--cyan);color:white;}.btn-primary:hover{background:var(--cyan-dark);}.btn-secondary{background:#f3f4f6;color:#333;}.btn-secondary:hover{background:#e5e7eb;}.btn-success{background:var(--success);color:white;}.btn-block{width:100%;}.btn-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}.preview-box{background:#313338;border-radius:10px;padding:16px;color:#dbdee1;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word;min-height:120px;font-family:"gg sans","Helvetica Neue",Helvetica,Arial,sans-serif;}.preview-box .discord-mention{background:rgba(88,101,242,0.3);color:#c9cdfb;padding:0 4px;border-radius:3px;font-weight:500;}.preview-box .role-mention{padding:1px 6px;border-radius:4px;font-weight:500;color:white;}.preview-label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}.history-item{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:border-color 0.15s;border-left:4px solid var(--cyan);}.history-item:hover{border-color:var(--cyan);}.history-item .meta{font-size:12px;color:var(--muted);margin-bottom:4px;}.history-item .text{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}.menu-btn{display:none;background:none;border:none;color:white;font-size:22px;padding:4px 8px;cursor:pointer;}.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:90;}@media (max-width:768px){.sidebar{position:fixed;left:0;top:52px;bottom:0;z-index:95;transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.menu-btn{display:block;}.overlay.show{display:block;}.main{padding:12px;}.card-body{padding:14px;}.btn-row{flex-direction:column;}.btn-row .btn{width:100%;}}.hidden{display:none !important;}.mt-2{margin-top:8px;}.mt-3{margin-top:12px;}.mb-2{margin-bottom:8px;}.text-muted{color:var(--muted);font-size:13px;}.flex{display:flex;gap:8px;align-items:center;}.flex-1{flex:1;}.template-grid{display:grid;grid-template-columns:1fr;gap:10px;}@media (min-width:500px){.template-grid{grid-template-columns:1fr 1fr;}}.template-card{border:1.5px solid #e5e7eb;border-radius:10px;padding:14px;cursor:pointer;transition:all 0.15s;background:#fafafa;}.template-card:hover,.template-card.active{border-color:var(--cyan);background:#f0fffe;}.template-card h4{font-size:14px;margin-bottom:4px;}.template-card p{font-size:12px;color:var(--muted);line-height:1.4;}.toast{position:fixed;bottom:var(--toast-bottom,24px);left:50%;transform:translateX(-50%) translateY(80px);background:#1a1a1a;color:white;padding:12px 22px;border-radius:10px;font-size:14px;font-weight:500;z-index:200;transition:transform 0.3s ease;box-shadow:0 8px 24px rgba(0,0,0,0.25);}.toast.show{transform:translateX(-50%) translateY(0);}#previewSection.keyboard-docked{position:sticky;bottom:10px;z-index:150;max-height:min(58vh,520px);overflow-y:auto;overscroll-behavior:contain;padding:10px;margin-left:-10px;margin-right:-10px;border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:0 8px 26px rgba(0,0,0,.2);scroll-margin-bottom:16px;}#previewSection.keyboard-docked .preview-box{max-height:28vh;overflow-y:auto;overscroll-behavior:contain;}.toast{max-width:calc(100vw - 28px);text-align:center;}.v2-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.v2-tools input,.v2-tools select{flex:1;min-width:160px}.v2-panel{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}.v2-panel h3{font-size:15px;margin-bottom:8px}.v2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.v2-stat{background:#f8fafc;border:1px solid var(--border);padding:14px;border-radius:10px}.v2-stat strong{font-size:22px;display:block;margin-bottom:4px}.v2-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.v2-toolbar button{border:1px solid #d1d5db;background:white;border-radius:7px;padding:7px 10px;font-weight:600;cursor:pointer}.v2-toolbar button:active{background:#e0fffd}.v2-output{white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px;font-family:inherit}.v2-note{font-size:12px;color:var(--muted);line-height:1.5}.v2-item{border:1px solid var(--border);padding:12px;border-radius:9px;margin:8px 0;background:#fff}.v2-item-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.v2-item-actions button{padding:6px 9px;border:1px solid var(--border);background:#fff;border-radius:7px;cursor:pointer}body.theme-dark{--bg:#101820;--sidebar:#132b35;--card:#18252d;--text:#e8f1f5;--muted:#a8b7c0;--border:#30414b}body.theme-dark .template-card,body.theme-dark .v2-panel,body.theme-dark .v2-stat,body.theme-dark .v2-item,body.theme-dark .v2-output{background:#202f38;color:#e8f1f5;border-color:#3a4b55}body.theme-dark input,body.theme-dark textarea,body.theme-dark select{background:#14232b;color:#e8f1f5;border-color:#43545e}body.theme-dark .role-select-trigger{background:#14232b;border-color:#43545e}body.theme-dark .role-select-dropdown{background:#18252d;color:#e8f1f5;border-color:#43545e}body.theme-dark .role-select-option:hover{background:#263b45}body.theme-dark .role-select-manual{color:#c4d0d6;border-top-color:#43545e}body.theme-dark .v2-toolbar button,body.theme-dark .v2-item-actions button{background:#263842;color:#e8f1f5;border-color:#43545e}body.theme-dark .template-card p{color:#b4c1c8}body.theme-light{--bg:#eef2f6;--sidebar:#263746;--header:#101820;--card:#fff;--text:#17212b;--muted:#667482;--border:#d9e0e7}.template-card{position:relative;padding-right:42px}.favorite-toggle{position:absolute;right:10px;top:10px;border:0;background:transparent;font-size:20px;cursor:pointer;color:#d1a400;padding:3px}.template-card .template-card-title{font-weight:700}.field-hint{font-size:11px;color:var(--muted);margin-top:4px}@media(max-width:520px){.v2-grid{grid-template-columns:1fr}.v2-tools{flex-direction:column}.v2-tools input,.v2-tools select{width:100%}}.editor-history-tools{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.editor-history-tools button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:8px 12px;font-weight:600}
+  </style></head>
 <body>
   <div class="header">
     <div class="header-left">
       <button class="menu-btn" id="menuBtn">☰</button>
       <div class="logo">G</div>
-      <div class="header-title">GRAND NEWS <small style="color:#00d4c8;font-size:10px;">2.1.8</small></div>
+      <div class="header-title">GRAND NEWS <small style="color:#00d4c8;font-size:10px;">2.1.9</small></div>
     </div>
     <div class="header-right">
       <div class="admin-badge">
@@ -773,9 +20,7 @@
       </div>
     </div>
   </div>
-
   <div class="overlay" id="overlay"></div>
-
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-title">Меню</div>
@@ -799,7 +44,6 @@
         История
       </div>
     </aside>
-
     <main class="main">
       <!-- PAGE: Templates -->
       <div id="page-templates" class="card">
@@ -813,7 +57,6 @@
           <div class="template-grid" id="templateGrid"></div>
         </div>
       </div>
-
       <!-- PAGE: Generator (after choosing template) -->
       <div id="page-generator" class="card hidden">
         <div class="card-header">
@@ -823,16 +66,13 @@
         <div class="card-body">
           <div id="formFields"></div>
           <div class="v2-toolbar"><button type="button" id="duplicateTemplateBtn">＋ Сохранить копию шаблона</button></div>
-
           <div class="form-group mt-3">
             <div class="form-label">Дополнительный текст <span>(необязательно)</span></div>
             <textarea id="extraText" placeholder="Любой дополнительный текст в конце сообщения..."></textarea>
           </div>
-
           <div class="btn-row">
             <button class="btn btn-primary btn-block" id="generateBtn">Сгенерировать</button>
           </div>
-
           <div class="mt-3" id="previewSection" style="display:none;">
             <div class="preview-label">Превью (как будет в Discord)</div>
             <div class="preview-box" id="previewBox"></div>
@@ -843,7 +83,6 @@
           </div>
         </div>
       </div>
-
       <!-- PAGE: Custom format -->
       <div id="page-custom" class="card hidden">
         <div class="card-header">
@@ -854,33 +93,25 @@
             Пиши свой шаблон. Используй плейсхолдеры:<br>
             <code>{имя}</code> <code>{фракция}</code> <code>{роль}</code> <code>{тег}</code> <code>{срок}</code> и любые свои.
           </p>
-
           <div class="form-group">
             <div class="form-label">Название шаблона</div>
             <input type="text" id="customName" placeholder="Например: Назначение лидера" />
           </div>
-
           <div class="form-group">
             <div class="form-label">Шаблон сообщения</div>
             <textarea id="customTemplate" rows="8" placeholder="Приветствую, Уважаемые граждане!
-
 По итогам обзвона новый {роль} назначен {тег}
-
 Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!
-
 Фракция заморожена на 24 часа."></textarea>
           </div>
-
           <div class="form-group">
             <div class="form-label">Плейсхолдеры (через запятую)</div>
             <input type="text" id="customPlaceholders" placeholder="роль, тег, фракция, имя" />
           </div>
-
           <div class="btn-row"><button class="btn btn-primary btn-block" id="useCustomBtn">Использовать этот формат</button><button class="btn btn-secondary" id="saveCustomTemplateBtn">Сохранить шаблон</button></div>
           <div id="savedTemplateList" class="mt-3"></div>
         </div>
       </div>
-
       <!-- PAGE: Mentions / Roles -->
       <div id="page-mentions" class="card hidden">
         <div class="card-header">
@@ -890,17 +121,14 @@
           <p class="text-muted mb-2">
             Здесь хранятся роли. Если указан <b>ID роли</b> — при вставке будет настоящий пинг Discord (<code>&lt;@&amp;ID&gt;</code>).
           </p>
-
           <div class="form-group">
             <div class="form-label">Название (как отображается)</div>
             <input type="text" id="newMentionText" placeholder="МЗ-А | Лидер фракции" />
           </div>
-
           <div class="form-group">
             <div class="form-label">ID роли Discord <span>(необязательно, но нужно для настоящего пинга)</span></div>
             <input type="text" id="newMentionId" placeholder="1177673468532244490" />
           </div>
-
           <div class="form-group">
             <div class="form-label">Цвет</div>
             <div class="color-picker" id="colorPicker">
@@ -915,9 +143,7 @@
               <div class="color-btn" data-color="#64748b" style="background:#64748b"></div>
             </div>
           </div>
-
           <button class="btn btn-primary btn-block" id="addMentionBtn">Добавить</button>
-
           <div class="mt-3">
             <div class="form-label">Твои роли и теги</div>
             <div class="mention-builder" id="savedMentions"></div>
@@ -925,7 +151,6 @@
           </div>
         </div>
       </div>
-
       <!-- PAGE: History -->
       <div id="page-history" class="card hidden">
         <div class="card-header">
@@ -939,7 +164,6 @@
           </div>
         </div>
       </div>
-
       <div id="page-editor" class="card hidden">
         <div class="card-header"><div class="card-title">Редактор Discord</div></div>
         <div class="card-body">
@@ -984,11 +208,7 @@
       </div>
     </main>
   </div>
-
-  <div class="toast" id="toast">Скопировано!</div>
-
-
-  <script>
+  <div class="toast" id="toast">Скопировано!</div><script>
     // ========== DATA ==========
     const templates = [
       {
@@ -1916,8 +1136,8 @@
 
     // Backup and restore
     document.getElementById('exportDataBtn')?.addEventListener('click',()=>{
-      const payload={version:'2.1.8',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,editorDraft:localStorage.getItem('dragnirs_editor_draft')||'',theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
-      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-2.1.8-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
+      const payload={version:'2.1.9',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,editorDraft:localStorage.getItem('dragnirs_editor_draft')||'',theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Grand-News-2.1.9-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
     });
     document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataFile').click());
     document.getElementById('importDataFile')?.addEventListener('change',async e=>{
@@ -1932,6 +1152,5 @@
     });
     renderSavedTemplates();
 
-  </script>
-</body>
+  </script></body>
   </html>
