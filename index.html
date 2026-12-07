@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dragnirs Generator 2.0.3 — Discord GOS</title>
+  <title>Dragnirs Generator 2.1.1 — Discord GOS</title>
   <style>
     :root {
       --cyan: #00d4c8;
@@ -709,6 +709,10 @@
     body.theme-dark .v2-toolbar button,body.theme-dark .v2-item-actions button{background:#263842;color:#e8f1f5;border-color:#43545e}
     body.theme-dark .template-card p{color:#b4c1c8}
     body.theme-light{--bg:#eef2f6;--sidebar:#263746;--header:#101820;--card:#fff;--text:#17212b;--muted:#667482;--border:#d9e0e7}
+    .template-card{position:relative;padding-right:42px}
+    .favorite-toggle{position:absolute;right:10px;top:10px;border:0;background:transparent;font-size:20px;cursor:pointer;color:#d1a400;padding:3px}
+    .template-card .template-card-title{font-weight:700}
+    .field-hint{font-size:11px;color:var(--muted);margin-top:4px}
     @media(max-width:520px){.v2-grid{grid-template-columns:1fr}.v2-tools{flex-direction:column}.v2-tools input,.v2-tools select{width:100%}}
   </style>
 </head>
@@ -717,7 +721,7 @@
     <div class="header-left">
       <button class="menu-btn" id="menuBtn">☰</button>
       <div class="logo">G</div>
-      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.0.3</small></div>
+      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.1.0</small></div>
     </div>
     <div class="header-right">
       <div class="admin-badge">
@@ -762,6 +766,7 @@
         <div class="card-body">
           <p class="text-muted mb-2">Выбери шаблон и заполни поля. Всё кастомизируется.</p>
           <div class="v2-tools"><input id="templateSearch" placeholder="Поиск по шаблонам…" /><select id="templateCategory" aria-label="Категория шаблонов"><option value="all">Все шаблоны</option><option value="regular">Обычные фракции</option><option value="opg">ОПГ</option></select></div>
+          <div class="v2-panel" style="margin-top:8px"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="favoritesOnly" style="width:auto"> Показывать только избранное</label></div>
           <div class="template-grid" id="templateGrid"></div>
         </div>
       </div>
@@ -774,6 +779,7 @@
         </div>
         <div class="card-body">
           <div id="formFields"></div>
+          <div class="v2-toolbar"><button type="button" id="duplicateTemplateBtn">＋ Сохранить копию шаблона</button></div>
 
           <div class="form-group mt-3">
             <div class="form-label">Дополнительный текст <span>(необязательно)</span></div>
@@ -923,8 +929,8 @@
         <div class="card-body">
           <div class="v2-panel"><h3>Оформление</h3><div class="form-group"><label class="form-label">Тема сайта</label><select id="themeSelect"><option value="teal">Бирюзовая</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div></div>
           <div class="v2-panel"><h3>Подключение ИИ</h3><div class="form-group"><label class="form-label">URL защищённого API-посредника</label><input id="aiEndpoint" type="url" placeholder="https://your-server.example/api/generate"></div><p class="v2-note">Сюда указывается адрес собственного backend-сервера. API-ключ хранится только на сервере, не в браузере.</p><button class="btn btn-secondary mt-2" id="saveAiEndpointBtn">Сохранить адрес</button></div>
-          <div class="v2-panel"><h3>Резервная копия</h3><p class="v2-note">Экспортируются роли, история, пользовательские шаблоны и настройки сайта из этого браузера.</p><div class="btn-row mt-2"><button class="btn btn-primary" id="exportDataBtn">Экспортировать данные</button><button class="btn btn-secondary" id="importDataBtn">Импортировать данные</button><input id="importDataFile" type="file" accept="application/json" class="hidden"></div></div>
-          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.0.3</b></p><p class="v2-note">Обновлённый интерфейс, редактор Discord, пользовательские шаблоны, архив с поиском, настройки и модуль подключения ИИ. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
+          <div class="v2-panel"><h3>Резервная копия</h3><p class="v2-note">Экспортируются роли, история, пользовательские шаблоны, избранное, черновики и настройки сайта из этого браузера.</p><div class="btn-row mt-2"><button class="btn btn-primary" id="exportDataBtn">Экспортировать данные</button><button class="btn btn-secondary" id="importDataBtn">Импортировать данные</button><input id="importDataFile" type="file" accept="application/json" class="hidden"></div></div>
+          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.1.1</b></p><p class="v2-note">Версия 2.1.1: избранное, автосохранение черновиков, проверка Discord ID, копирование шаблонов и резервное копирование. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
         </div>
       </div>
     </main>
@@ -1218,6 +1224,10 @@
 
     // State
     let currentTemplate = null;
+    let favoriteTemplates = JSON.parse(localStorage.getItem('dragnirs_favorites') || '[]');
+    let templateDrafts = JSON.parse(localStorage.getItem('dragnirs_drafts') || '{}');
+    function saveDrafts(){localStorage.setItem('dragnirs_drafts',JSON.stringify(templateDrafts));}
+    function saveFavorites(){localStorage.setItem('dragnirs_favorites',JSON.stringify(favoriteTemplates));}
     let savedMentions = JSON.parse(localStorage.getItem("gos_mentions") || "null");
     if (!savedMentions || !Array.isArray(savedMentions)) {
       savedMentions = [...defaultRoles];
@@ -1262,20 +1272,31 @@
     // ========== TEMPLATES ==========
     function renderTemplates() {
       const grid = document.getElementById("templateGrid");
-      grid.innerHTML = templates.map(t => `
-        <div class="template-card" data-id="${t.id}">
-          <h4>${t.name}</h4>
-          <p>${t.desc}</p>
-        </div>
-      `).join("");
-
-      grid.querySelectorAll(".template-card").forEach(card => {
-        card.addEventListener("click", () => {
-          const id = card.dataset.id;
-          currentTemplate = templates.find(t => t.id === id);
-          openGenerator(currentTemplate);
-        });
+      const q=(document.getElementById('templateSearch')?.value||'').trim().toLowerCase();
+      const category=document.getElementById('templateCategory')?.value||'all';
+      const onlyFav=!!document.getElementById('favoritesOnly')?.checked;
+      const visible=templates.filter(t=>{
+        const isOpg=String(t.id).startsWith('opg_');
+        return (!q || (t.name+' '+(t.desc||'')).toLowerCase().includes(q)) &&
+          (category==='all'||(category==='opg'&&isOpg)||(category==='regular'&&!isOpg)) &&
+          (!onlyFav||favoriteTemplates.includes(t.id));
       });
+      grid.innerHTML = visible.map(t => `
+        <div class="template-card" data-id="${escapeHtml(t.id)}">
+          <button type="button" class="favorite-toggle" data-favorite="${escapeHtml(t.id)}" aria-label="Избранное" title="Добавить или убрать из избранного">${favoriteTemplates.includes(t.id)?'★':'☆'}</button>
+          <h4 class="template-card-title">${escapeHtml(t.name)}</h4>
+          <p>${escapeHtml(t.desc||'')}</p>
+        </div>
+      `).join("") || '<p class="text-muted">Ничего не найдено. Проверь поиск или фильтр избранного.</p>';
+      grid.querySelectorAll('.favorite-toggle').forEach(btn=>btn.addEventListener('click',e=>{
+        e.stopPropagation();const id=btn.dataset.favorite;
+        favoriteTemplates=favoriteTemplates.includes(id)?favoriteTemplates.filter(x=>x!==id):[...favoriteTemplates,id];
+        saveFavorites();renderTemplates();
+      }));
+      grid.querySelectorAll(".template-card").forEach(card => card.addEventListener("click", () => {
+        currentTemplate = templates.find(t => t.id === card.dataset.id);
+        openGenerator(currentTemplate);
+      }));
     }
 
     function getMentionValue(m) {
@@ -1289,15 +1310,17 @@
       const container = document.getElementById("formFields");
       container.innerHTML = "";
 
+      const savedDraft=templateDrafts[tpl.id]||{};
       tpl.fields.forEach(f => {
         const div = document.createElement("div");
+        const fieldValue = savedDraft[f.key] !== undefined ? savedDraft[f.key] : (f.default ?? '');
         div.className = "form-group";
 
         const isMentionField = f.key.includes("mention") || f.key.includes("role");
 
         let inputHtml = "";
         if (f.type === "user_id") {
-          inputHtml = `<input type="text" inputmode="numeric" pattern="[0-9]*" id="field_${f.key}" value="${escapeHtml(f.default)}" placeholder="Введи Discord ID — будет создано <@ID>" />`;
+          inputHtml = `<input type="text" inputmode="numeric" pattern="[0-9]*" id="field_${f.key}" value="${escapeHtml(fieldValue)}" placeholder="Введи Discord ID — будет создано <@ID>" />`;
         } else if (isMentionField) {
           inputHtml = `
             <div class="role-select-wrap" id="wrap_${f.key}">
@@ -1318,13 +1341,13 @@
                   <span class="role-name">✏️ Ввести вручную...</span>
                 </div>
               </div>
-              <input type="text" id="field_${f.key}" value="${escapeHtml(f.default)}" class="role-hidden-input" />
+              <input type="text" id="field_${f.key}" value="${escapeHtml(fieldValue)}" class="role-hidden-input" />
             </div>
           `;
         } else if (f.key === "text") {
-          inputHtml = `<textarea id="field_${f.key}" rows="5" placeholder="${f.label}">${escapeHtml(f.default)}</textarea>`;
+          inputHtml = `<textarea id="field_${f.key}" rows="5" placeholder="${f.label}">${escapeHtml(fieldValue)}</textarea>`;
         } else {
-          inputHtml = `<input type="text" id="field_${f.key}" value="${escapeHtml(f.default)}" />`;
+          inputHtml = `<input type="text" id="field_${f.key}" value="${escapeHtml(fieldValue)}" />`;
         }
 
         div.innerHTML = `
@@ -1332,6 +1355,21 @@
           ${inputHtml}
         `;
         container.appendChild(div);
+
+        // Поле ID принимает как чистый ID, так и скопированный текст/упоминание Discord.
+        if (f.type === "user_id") {
+          const userInput = div.querySelector(`#field_${CSS.escape(f.key)}`);
+          userInput.addEventListener("paste", (event) => {
+            const pasted = (event.clipboardData || window.clipboardData)?.getData("text") || "";
+            if (!pasted) return;
+            event.preventDefault();
+            const mentionMatch = pasted.match(/<@!?(\d{5,25})>/);
+            const digitGroups = pasted.match(/\d{5,25}/g) || [];
+            const extractedId = mentionMatch ? mentionMatch[1] : (digitGroups.length === 1 ? digitGroups[0] : "");
+            userInput.value = extractedId || pasted.replace(/\D/g, "");
+            userInput.dispatchEvent(new Event("input", { bubbles: true }));
+          });
+        }
       });
 
       // Bind dropdown events
@@ -1379,7 +1417,13 @@
         document.querySelectorAll(".role-select-dropdown").forEach(d => d.classList.add("hidden"));
       });
 
-      document.getElementById("extraText").value = "";
+      container.querySelectorAll('input,textarea').forEach(input=>input.addEventListener('input',()=>{
+        templateDrafts[tpl.id]=templateDrafts[tpl.id]||{};
+        const field=input.id.replace('field_','');templateDrafts[tpl.id][field]=input.value;saveDrafts();
+      }));
+      const extra=document.getElementById("extraText");
+      extra.value=templateDrafts[tpl.id]?.__extra||'';
+      extra.oninput=()=>{templateDrafts[tpl.id]=templateDrafts[tpl.id]||{};templateDrafts[tpl.id].__extra=extra.value;saveDrafts();};
       document.getElementById("previewSection").style.display = "none";
       showPage("generator");
     }
@@ -1411,6 +1455,12 @@
 
         const val = (input.value || "").trim();
         const isRequired = requiredKeys.includes(f.key);
+        if(f.type==='user_id' && val && !/^\d+$/.test(val)){
+          errors.push(f.label+' — нужен только цифровой Discord ID');
+          input.classList.add('field-error');
+          const msg=document.createElement('div');msg.className='error-msg';msg.textContent='Введи только цифры Discord ID';input.parentElement.appendChild(msg);
+          return;
+        }
 
         // Для ролей проверяем и скрытое поле, и видимый триггер
         if (isRequired && !val) {
@@ -1446,7 +1496,7 @@
       currentTemplate.fields.forEach(f => {
         let val = (document.getElementById(`field_${f.key}`)?.value || "").trim();
         if (f.type === "user_id") {
-          val = val.replace(/\D/g, "");
+          val = val.trim();
           val = val ? `<@${val}>` : "";
         }
         text = text.replaceAll(`{${f.key}}`, val);
@@ -1690,12 +1740,23 @@
     };
     document.getElementById('templateSearch')?.addEventListener('input',renderTemplates);
     document.getElementById('templateCategory')?.addEventListener('change',renderTemplates);
+    document.getElementById('favoritesOnly')?.addEventListener('change',renderTemplates);
     renderTemplates();
 
+    document.getElementById('duplicateTemplateBtn')?.addEventListener('click',()=>{
+      if(!currentTemplate)return;
+      const copiedFields=currentTemplate.fields.map(f=>({...f,default:document.getElementById('field_'+f.key)?.value ?? f.default ?? ''}));
+      const copy={...currentTemplate,id:'user_copy_'+Date.now(),name:currentTemplate.name+' — копия',desc:'Копия шаблона. Можно изменить поля и сохранить отдельно.',fields:copiedFields};
+      userTemplates.push(copy);templates.push(copy);saveUserTemplates();renderSavedTemplates();renderTemplates();
+      showToast('Копия сохранена. Исходный шаблон не изменён.');
+    });
+
+    let editingTemplateId=null;
     function renderSavedTemplates(){
       const box=document.getElementById('savedTemplateList'); if(!box)return;
-      box.innerHTML='<div class="form-label">Сохранённые шаблоны</div>'+(userTemplates.length?userTemplates.map((t,i)=>`<div class="v2-item"><b>${escapeHtml(t.name)}</b><div class="v2-item-actions"><button data-use-template="${i}">Использовать</button><button data-delete-template="${i}">Удалить</button></div></div>`).join(''):'<p class="text-muted">Пока нет собственных шаблонов.</p>');
+      box.innerHTML='<div class="form-label">Сохранённые шаблоны</div>'+(userTemplates.length?userTemplates.map((t,i)=>`<div class="v2-item"><b>${escapeHtml(t.name)}</b><div class="v2-item-actions"><button data-use-template="${i}">Использовать</button><button data-edit-template="${i}">Изменить</button><button data-delete-template="${i}">Удалить</button></div></div>`).join(''):'<p class="text-muted">Пока нет собственных шаблонов.</p>');
       box.querySelectorAll('[data-use-template]').forEach(b=>b.addEventListener('click',()=>{currentTemplate=userTemplates[+b.dataset.useTemplate];openGenerator(currentTemplate);}));
+      box.querySelectorAll('[data-edit-template]').forEach(b=>b.addEventListener('click',()=>{const t=userTemplates[+b.dataset.editTemplate];editingTemplateId=t.id;document.getElementById('customName').value=t.name;document.getElementById('customTemplate').value=t.template;document.getElementById('customPlaceholders').value=t.fields.map(f=>f.key).join(', ');showPage('custom');showToast('Измени текст и сохрани шаблон');}));
       box.querySelectorAll('[data-delete-template]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.deleteTemplate; if(confirm('Удалить этот шаблон?')){const removed=userTemplates.splice(i,1)[0];saveUserTemplates();const ti=templates.findIndex(t=>t.id===removed.id);if(ti>=0)templates.splice(ti,1);renderSavedTemplates();renderTemplates();}}));
     }
     document.getElementById('saveCustomTemplateBtn')?.addEventListener('click',()=>{
@@ -1704,8 +1765,10 @@
       if(!tpl.trim()){showToast('Сначала напиши шаблон');return;}
       const keys=[...new Set([...tpl.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]))];
       const fields=keys.length?keys.map(key=>({key,label:key,default:''})):[{key:'text',label:'Текст сообщения',default:tpl}];
-      const item={id:'user_'+Date.now(),name,desc:'Пользовательский шаблон',fields,template:keys.length?tpl:'{text}'};
-      userTemplates.push(item);templates.push(item);saveUserTemplates();renderSavedTemplates();showToast('Шаблон сохранён');
+      const item={id:editingTemplateId||('user_'+Date.now()),name,desc:'Пользовательский шаблон',fields,template:keys.length?tpl:'{text}'};
+      if(editingTemplateId){const idx=userTemplates.findIndex(t=>t.id===editingTemplateId);if(idx>=0){userTemplates[idx]=item;const ti=templates.findIndex(t=>t.id===editingTemplateId);if(ti>=0)templates[ti]=item;}editingTemplateId=null;showToast('Шаблон обновлён');}
+      else{userTemplates.push(item);templates.push(item);showToast('Шаблон сохранён');}
+      saveUserTemplates();renderSavedTemplates();renderTemplates();
     });
 
     // Archive search: filter the existing history list without changing stored entries.
@@ -1751,8 +1814,8 @@
 
     // Backup and restore
     document.getElementById('exportDataBtn')?.addEventListener('click',()=>{
-      const payload={version:'2.0.3',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
-      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
+      const payload={version:'2.1.0',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-2.1.0-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
     });
     document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataFile').click());
     document.getElementById('importDataFile')?.addEventListener('change',async e=>{
@@ -1760,6 +1823,8 @@
         if(Array.isArray(data.mentions)){savedMentions=data.mentions;localStorage.setItem('gos_mentions',JSON.stringify(savedMentions));}
         if(Array.isArray(data.history)){history=data.history;localStorage.setItem('gos_history',JSON.stringify(history));}
         if(Array.isArray(data.userTemplates)){userTemplates=data.userTemplates;localStorage.setItem(V2_KEYS.templates,JSON.stringify(userTemplates));}
+        if(Array.isArray(data.favorites)){favoriteTemplates=data.favorites;saveFavorites();}
+        if(data.drafts&&typeof data.drafts==='object'){templateDrafts=data.drafts;saveDrafts();}
         if(data.theme)applyTheme(data.theme);renderMentions();renderHistory();renderSavedTemplates();renderTemplates();showToast('Данные восстановлены');
       }catch(err){showToast('Ошибка импорта: '+err.message);}e.target.value='';
     });
@@ -1767,4 +1832,4 @@
 
   </script>
 </body>
-  </html>
+    </html>
