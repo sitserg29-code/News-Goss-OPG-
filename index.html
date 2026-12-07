@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dragnirs Generator 2.1.1 — Discord GOS</title>
+  <title>Dragnirs Generator 2.1.3 — Discord GOS</title>
   <style>
     :root {
       --cyan: #00d4c8;
@@ -669,7 +669,7 @@
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: var(--toast-bottom, 24px);
       left: 50%;
       transform: translateX(-50%) translateY(80px);
       background: #1a1a1a;
@@ -686,6 +686,30 @@
     .toast.show {
       transform: translateX(-50%) translateY(0);
     }
+
+    /* Mobile keyboard / visual viewport support */
+    #previewSection.keyboard-docked {
+      position: sticky;
+      bottom: 10px;
+      z-index: 150;
+      max-height: min(58vh, 520px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: 0 8px 26px rgba(0,0,0,.2);
+      scroll-margin-bottom: 16px;
+    }
+    #previewSection.keyboard-docked .preview-box {
+      max-height: 28vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .toast { max-width: calc(100vw - 28px); text-align: center; }
 
     /* Dragnirs Generator 2.0.1 additions */
     .v2-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -714,6 +738,21 @@
     .template-card .template-card-title{font-weight:700}
     .field-hint{font-size:11px;color:var(--muted);margin-top:4px}
     @media(max-width:520px){.v2-grid{grid-template-columns:1fr}.v2-tools{flex-direction:column}.v2-tools input,.v2-tools select{width:100%}}
+
+    /* 2.1.2: persistent mobile navigation and editor history controls */
+    .mobile-dock{display:none}
+    .editor-history-tools{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+    .editor-history-tools button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:8px 12px;font-weight:600}
+    @media(max-width:768px){
+      body{padding-bottom:76px}
+      .main{padding-bottom:24px}
+      .mobile-dock{position:fixed;left:0;right:0;bottom:0;z-index:150;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(13,20,25,.97);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -5px 20px rgba(0,0,0,.2);backdrop-filter:blur(12px)}
+      .mobile-dock button{min-width:0;border:0;border-radius:9px;background:transparent;color:#eafafa;padding:8px 2px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}
+      .mobile-dock button span{font-size:18px;line-height:20px}
+      .mobile-dock button:active,.mobile-dock button.active{background:rgba(0,212,200,.22);color:#65fff5}
+      .header{z-index:160}
+    }
+
   </style>
 </head>
 <body>
@@ -721,7 +760,7 @@
     <div class="header-left">
       <button class="menu-btn" id="menuBtn">☰</button>
       <div class="logo">G</div>
-      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.1.0</small></div>
+      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.1.3</small></div>
     </div>
     <div class="header-right">
       <div class="admin-badge">
@@ -905,6 +944,12 @@
             <button type="button" data-wrap="**">Жирный</button><button type="button" data-wrap="*">Курсив</button><button type="button" data-wrap="__">Подчёркнутый</button><button type="button" data-wrap="~~">Зачёркнутый</button><button type="button" data-prefix="> ">Цитата</button><button type="button" data-prefix="- ">Список</button><button type="button" data-prefix="```
 ">Блок кода</button>
           </div>
+          <div class="editor-history-tools">
+            <button type="button" id="editorUndoBtn">↶ Отменить</button>
+            <button type="button" id="editorRedoBtn">↷ Повторить</button>
+            <button type="button" id="editorClearBtn">Очистить</button>
+            <span class="field-hint" id="editorSaveState">Автосохранение включено</span>
+          </div>
           <textarea id="editorText" rows="10" placeholder="Напиши сообщение для Discord…"></textarea>
           <div class="btn-row mt-2"><button class="btn btn-primary" id="editorPreviewBtn">Предпросмотр</button><button class="btn btn-success" id="editorCopyBtn">Скопировать</button><button class="btn btn-secondary" id="editorSaveBtn">В архив</button></div>
           <div class="form-group mt-3"><div class="preview-label">Предпросмотр</div><div id="editorPreview" class="v2-output"></div></div>
@@ -930,13 +975,19 @@
           <div class="v2-panel"><h3>Оформление</h3><div class="form-group"><label class="form-label">Тема сайта</label><select id="themeSelect"><option value="teal">Бирюзовая</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div></div>
           <div class="v2-panel"><h3>Подключение ИИ</h3><div class="form-group"><label class="form-label">URL защищённого API-посредника</label><input id="aiEndpoint" type="url" placeholder="https://your-server.example/api/generate"></div><p class="v2-note">Сюда указывается адрес собственного backend-сервера. API-ключ хранится только на сервере, не в браузере.</p><button class="btn btn-secondary mt-2" id="saveAiEndpointBtn">Сохранить адрес</button></div>
           <div class="v2-panel"><h3>Резервная копия</h3><p class="v2-note">Экспортируются роли, история, пользовательские шаблоны, избранное, черновики и настройки сайта из этого браузера.</p><div class="btn-row mt-2"><button class="btn btn-primary" id="exportDataBtn">Экспортировать данные</button><button class="btn btn-secondary" id="importDataBtn">Импортировать данные</button><input id="importDataFile" type="file" accept="application/json" class="hidden"></div></div>
-          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.1.1</b></p><p class="v2-note">Версия 2.1.1: избранное, автосохранение черновиков, проверка Discord ID, копирование шаблонов и резервное копирование. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
+          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.1.3</b></p><p class="v2-note">Версия 2.1.2: закреплённая мобильная панель, улучшенная вставка Discord ID, автосохранение редактора, история правок с отменой и повтором, быстрые действия и резервное копирование. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
         </div>
       </div>
     </main>
   </div>
 
   <div class="toast" id="toast">Скопировано!</div>
+  <nav class="mobile-dock" aria-label="Быстрая навигация">
+    <button type="button" data-dock-page="templates"><span>▤</span>Шаблоны</button>
+    <button type="button" data-dock-page="editor"><span>✍️</span>Редактор</button>
+    <button type="button" data-dock-page="mentions"><span>＠</span>Роли</button>
+    <button type="button" data-dock-page="history"><span>◷</span>История</button>
+  </nav>
 
   <script>
     // ========== DATA ==========
@@ -1243,11 +1294,37 @@
     let selectedColor = "#5865F2";
 
     // ========== UI HELPERS ==========
+    let toastTimer = null;
+    function updateVisualViewport() {
+      const vv = window.visualViewport;
+      const preview = document.getElementById("previewSection");
+      if (!vv) return;
+      // Fixed elements are positioned against the layout viewport in Chromium.
+      // Lift them by the part hidden behind the on-screen keyboard.
+      const hiddenBottom = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+      document.documentElement.style.setProperty("--toast-bottom", `${hiddenBottom + 16}px`);
+      const keyboardOpen = hiddenBottom > 120 || (window.innerHeight - vv.height) > 160;
+      if (preview) preview.classList.toggle("keyboard-docked", keyboardOpen && preview.style.display !== "none");
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", updateVisualViewport);
+      window.visualViewport.addEventListener("scroll", updateVisualViewport);
+      window.addEventListener("resize", updateVisualViewport);
+      window.addEventListener("orientationchange", () => setTimeout(updateVisualViewport, 150));
+    }
+    document.addEventListener("focusin", () => setTimeout(updateVisualViewport, 80));
+    document.addEventListener("focusout", () => setTimeout(updateVisualViewport, 180));
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
+      updateVisualViewport();
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2000);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.remove("show");
+        toastTimer = null;
+      }, 4500);
     }
 
     function showPage(id) {
@@ -1364,9 +1441,11 @@
             if (!pasted) return;
             event.preventDefault();
             const mentionMatch = pasted.match(/<@!?(\d{5,25})>/);
+            const urlMatch = pasted.match(/(?:discord\.com\/users\/|discordapp\.com\/users\/)(\d{5,25})/i);
             const digitGroups = pasted.match(/\d{5,25}/g) || [];
-            const extractedId = mentionMatch ? mentionMatch[1] : (digitGroups.length === 1 ? digitGroups[0] : "");
-            userInput.value = extractedId || pasted.replace(/\D/g, "");
+            const extractedId = mentionMatch?.[1] || urlMatch?.[1] || (digitGroups.length === 1 ? digitGroups[0] : "");
+            userInput.value = extractedId;
+            if (!extractedId) showToast("Не удалось определить один ID — вставь его отдельно");
             userInput.dispatchEvent(new Event("input", { bubbles: true }));
           });
         }
@@ -1516,8 +1595,10 @@
       document.getElementById("previewBox").innerHTML = preview.replace(/\n/g, "<br>");
       document.getElementById("previewSection").style.display = "block";
       document.getElementById("previewBox").dataset.raw = text;
+      updateVisualViewport();
 
-      document.getElementById("previewSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("previewSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      setTimeout(updateVisualViewport, 350);
     }
 
     function copyToClipboard() {
@@ -1723,6 +1804,18 @@
     const safeText = value => String(value ?? '');
     function saveUserTemplates(){ localStorage.setItem(V2_KEYS.templates, JSON.stringify(userTemplates)); }
     function showV2Page(id){ showPage(id); if(id==='history') renderHistory(); if(id==='templates') renderTemplates(); if(id==='custom') renderSavedTemplates(); }
+    document.querySelectorAll('[data-dock-page]').forEach(btn=>btn.addEventListener('click',()=>{
+      const page=btn.dataset.dockPage;
+      if(page==='mentions')renderMentions();
+      showV2Page(page);
+      document.querySelectorAll('[data-dock-page]').forEach(b=>b.classList.toggle('active',b===btn));
+    }));
+    const dockObserver=new MutationObserver(()=>{
+      const active=document.querySelector('.nav-item.active')?.dataset.page;
+      document.querySelectorAll('[data-dock-page]').forEach(b=>b.classList.toggle('active',b.dataset.dockPage===active));
+    });
+    const sidebarForDock=document.getElementById('sidebar'); if(sidebarForDock)dockObserver.observe(sidebarForDock,{subtree:true,attributes:true,attributeFilter:['class']});
+
     document.querySelectorAll('.nav-item[data-page="editor"],.nav-item[data-page="ai"],.nav-item[data-page="settings"]').forEach(item=>item.addEventListener('click',()=>showV2Page(item.dataset.page)));
 
     // Extend template catalog while keeping every original built-in template intact.
@@ -1783,8 +1876,24 @@
       const start=editor.selectionStart,end=editor.selectionEnd,selected=editor.value.slice(start,end);
       if(btn.dataset.wrap){const mark=btn.dataset.wrap;editor.setRangeText(mark+(selected||'текст')+mark,start,end,'select');}
       else {const prefix=btn.dataset.prefix;editor.setRangeText(prefix+selected,start,end,'select');}
-      editor.focus();
+      editor.focus();editor.dispatchEvent(new Event('input',{bubbles:true}));
     }));
+    // Editor draft is persisted locally and restored on the next visit.
+    const EDITOR_DRAFT_KEY='dragnirs_editor_draft';
+    editor.value=localStorage.getItem(EDITOR_DRAFT_KEY)||'';
+    let editorUndoStack=[editor.value], editorRedoStack=[], editorLastValue=editor.value;
+    let editorHistoryTimer=null;
+    editor.addEventListener('input',()=>{
+      localStorage.setItem(EDITOR_DRAFT_KEY,editor.value);
+      const state=document.getElementById('editorSaveState'); if(state) state.textContent='Сохранено автоматически';
+      if(editor.value!==editorLastValue){editorUndoStack.push(editor.value);if(editorUndoStack.length>80)editorUndoStack.shift();editorRedoStack=[];editorLastValue=editor.value;}
+      clearTimeout(editorHistoryTimer);editorHistoryTimer=setTimeout(()=>{if(state)state.textContent='Все изменения сохранены';},700);
+    });
+    function editorUndo(){if(editorUndoStack.length<2)return;editorRedoStack.push(editorUndoStack.pop());editor.value=editorUndoStack[editorUndoStack.length-1];editorLastValue=editor.value;localStorage.setItem(EDITOR_DRAFT_KEY,editor.value);renderEditorPreview();}
+    function editorRedo(){if(!editorRedoStack.length)return;const value=editorRedoStack.pop();editorUndoStack.push(value);editor.value=value;editorLastValue=value;localStorage.setItem(EDITOR_DRAFT_KEY,editor.value);renderEditorPreview();}
+    document.getElementById('editorUndoBtn')?.addEventListener('click',editorUndo);
+    document.getElementById('editorRedoBtn')?.addEventListener('click',editorRedo);
+    document.getElementById('editorClearBtn')?.addEventListener('click',()=>{if(!editor.value)return;if(confirm('Очистить текст редактора?')){editor.value='';editor.dispatchEvent(new Event('input'));renderEditorPreview();}});
     function renderEditorPreview(){document.getElementById('editorPreview').textContent=editor.value||'Предпросмотр появится здесь.';}
     document.getElementById('editorPreviewBtn')?.addEventListener('click',renderEditorPreview);
     document.getElementById('editorCopyBtn')?.addEventListener('click',()=>navigator.clipboard.writeText(editor.value).then(()=>showToast('Сообщение скопировано')).catch(()=>showToast('Не удалось скопировать')));
@@ -1810,12 +1919,12 @@
       finally{btn.disabled=false;btn.textContent='Обработать с помощью ИИ';}
     });
     document.getElementById('aiCopyBtn')?.addEventListener('click',()=>navigator.clipboard.writeText(document.getElementById('aiResult').value).then(()=>showToast('Результат скопирован')).catch(()=>showToast('Не удалось скопировать')));
-    document.getElementById('aiToEditorBtn')?.addEventListener('click',()=>{editor.value=document.getElementById('aiResult').value;showV2Page('editor');renderEditorPreview();});
+    document.getElementById('aiToEditorBtn')?.addEventListener('click',()=>{editor.value=document.getElementById('aiResult').value;editor.dispatchEvent(new Event('input'));showV2Page('editor');renderEditorPreview();});
 
     // Backup and restore
     document.getElementById('exportDataBtn')?.addEventListener('click',()=>{
-      const payload={version:'2.1.0',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
-      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-2.1.0-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
+      const payload={version:'2.1.3',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,editorDraft:localStorage.getItem('dragnirs_editor_draft')||'',theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-2.1.3-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
     });
     document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataFile').click());
     document.getElementById('importDataFile')?.addEventListener('change',async e=>{
@@ -1825,11 +1934,11 @@
         if(Array.isArray(data.userTemplates)){userTemplates=data.userTemplates;localStorage.setItem(V2_KEYS.templates,JSON.stringify(userTemplates));}
         if(Array.isArray(data.favorites)){favoriteTemplates=data.favorites;saveFavorites();}
         if(data.drafts&&typeof data.drafts==='object'){templateDrafts=data.drafts;saveDrafts();}
-        if(data.theme)applyTheme(data.theme);renderMentions();renderHistory();renderSavedTemplates();renderTemplates();showToast('Данные восстановлены');
+        if(typeof data.editorDraft==='string'){localStorage.setItem('dragnirs_editor_draft',data.editorDraft);editor.value=data.editorDraft;editor.dispatchEvent(new Event('input'));}if(data.theme)applyTheme(data.theme);renderMentions();renderHistory();renderSavedTemplates();renderTemplates();showToast('Данные восстановлены');
       }catch(err){showToast('Ошибка импорта: '+err.message);}e.target.value='';
     });
     renderSavedTemplates();
 
   </script>
 </body>
-    </html>
+  </html>
