@@ -1,290 +1,1770 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0d0d0d">
-<title>Dragnirs Generator 2.0.2 — Discord GOS</title>
-<style>
-:root{--cyan:#00d4c8;--cyan-dark:#00b8ae;--cyan-light:#e0fffd;--bg:#00cfc4;--sidebar:#00c4b8;--header:#0d0d0d;--card:#fff;--text:#1a1a1a;--muted:#667085;--border:#e2e5e9;--danger:#ff4d4d;--success:#22c55e;--shadow:0 4px 18px rgba(0,0,0,.07)}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-.header{height:60px;background:var(--header);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px #0002}
-.header-left,.header-right{display:flex;align-items:center;gap:12px;min-width:0}
-.menu-btn{display:none;border:0;background:transparent;color:#fff;font-size:25px;padding:5px}
-.logo{width:38px;height:38px;flex:0 0 38px;border-radius:10px;background:linear-gradient(135deg,#00d4c8,#00a89e);display:grid;place-items:center;font-size:20px;font-weight:800;color:#fff}
-.header-title{font-size:16px;font-weight:750;letter-spacing:.35px;white-space:nowrap}
-.header-title small{color:var(--cyan);font-size:11px;margin-left:5px}
-.admin-badge{border:1px solid #383838;background:#1a1a1a;border-radius:8px;padding:7px 12px;font-size:13px;display:flex;gap:7px;align-items:center;white-space:nowrap}
-.admin-badge span{width:9px;height:9px;border-radius:50%;background:var(--cyan)}
-.layout{display:flex;min-height:calc(100vh - 60px)}
-.sidebar{width:230px;flex:0 0 230px;background:var(--sidebar);padding:18px 10px;overflow-y:auto}
-.sidebar-title{font-size:11px;letter-spacing:1.2px;font-weight:800;color:#fff;padding:0 12px 12px;opacity:.8}
-.nav-item{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:9px;color:#ffffffeb;font-size:14px;cursor:pointer;margin:3px 0;border-left:3px solid transparent;transition:.15s}
-.nav-item:hover,.nav-item.active{background:#ffffff2b;color:#fff}
-.nav-item.active{border-left-color:#fff;font-weight:700}
-.nav-icon{width:20px;text-align:center;font-size:16px}
-.main{flex:1;min-width:0;max-width:1180px;margin:0 auto;padding:20px}
-.card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
-.card-header{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.card-title{font-size:18px;font-weight:750;display:flex;align-items:center;gap:10px}
-.card-title:before{content:"";width:4px;height:21px;border-radius:4px;background:var(--cyan)}
-.card-body{padding:20px}
-.hidden{display:none!important}
-.muted,.text-muted{color:var(--muted);font-size:13px;line-height:1.5}
-.mb-2{margin-bottom:10px}.mt-2{margin-top:10px}.mt-3{margin-top:15px}
-.tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 9px;margin-bottom:12px;scrollbar-width:thin}
-.tab{border:1px solid var(--border);background:#f4f6f8;color:#4b5563;border-radius:9px;padding:10px 15px;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;flex:0 0 auto}
-.tab.active{background:var(--cyan);border-color:var(--cyan);color:#fff}
-.memo-toolbar{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:10px 0}
-.memo-toolbar input{max-width:340px}
-.memo-list{border:1px solid var(--border);border-radius:11px;background:#fafafa;min-height:190px;max-height:52vh;overflow:auto;margin-bottom:14px}
-.memo-item{display:flex;align-items:flex-start;gap:11px;padding:13px 15px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
-.memo-item:last-child{border-bottom:0}
-.memo-item:hover,.memo-item.selected{background:#e8fbfa}
-.memo-item.selected{box-shadow:inset 3px 0 var(--cyan)}
-.memo-num{font-size:12px;color:var(--muted);font-weight:750;min-width:23px;padding-top:2px}
-.memo-text{flex:1;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
-.memo-actions{display:flex;gap:6px;flex-shrink:0}
-.icon-btn{width:32px;height:32px;border:1px solid var(--border);border-radius:8px;background:#fff;color:#555;font-size:14px}
-.memo-empty{text-align:center;padding:35px 16px;color:var(--muted);font-size:14px}
-.form-group{margin-bottom:14px}
-.form-label{display:block;font-size:13px;font-weight:700;margin-bottom:7px;color:var(--text)}
-.form-label span{font-weight:400;color:var(--muted)}
-input[type=text],input[type=search],textarea,select{width:100%;padding:12px 13px;border:1.5px solid var(--border);border-radius:9px;background:#fafafa;color:var(--text);font-size:14px;outline:none;min-width:0}
-textarea{min-height:105px;resize:vertical;line-height:1.45}
-input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #00d4c81f;background:#fff}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;border:0;border-radius:9px;font-size:14px;font-weight:700;transition:filter .15s,transform .15s;min-height:42px}
-.btn:active{transform:scale(.985)}
-.btn:hover{filter:brightness(.97)}
-.btn-primary{background:var(--cyan);color:#fff}.btn-secondary{background:#f0f2f5;color:#30343b}.btn-danger{background:var(--danger);color:#fff}.btn-success{background:var(--success);color:#fff}
-.btn-block{width:100%}.btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.btn-row .btn{flex:1}
-.memo-editbar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.memo-editbar .btn{width:100%}
-.section-divider{border:0;border-top:1px solid var(--border);margin:18px 0}
-.small-actions{display:flex;gap:8px;flex-wrap:wrap}
-.template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.template-card{border:1.5px solid var(--border);border-radius:11px;padding:15px;background:#fafafa;cursor:pointer;transition:.15s}
-.template-card:hover{border-color:var(--cyan);background:#f0fffe}
-.template-card h4{font-size:14px;margin-bottom:5px}.template-card p{font-size:12px;color:var(--muted);line-height:1.45}
-.v2-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.v2-tools>*{flex:1;min-width:150px}
-.preview-box{background:#313338;color:#dbdee1;border-radius:10px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;min-height:100px}
-.preview-label{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.6px;margin-bottom:7px}
-.v2-panel,.v2-stat,.v2-item{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin:10px 0}
-.v2-panel h3{font-size:15px;margin-bottom:10px}
-.v2-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.v2-toolbar button,.v2-item-actions button{border:1px solid var(--border);background:#fff;border-radius:7px;padding:8px 10px;font-weight:600;color:var(--text)}
-.v2-output{white-space:pre-wrap;overflow-wrap:anywhere;min-height:100px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px}
-.mention-builder{display:flex;flex-wrap:wrap;gap:8px}
-.mention-chip{display:inline-flex;align-items:center;gap:9px;padding:8px 11px;border-radius:8px;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
-.mention-chip .remove{font-size:17px;opacity:.8}
-.color-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.color-btn{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer}
-.color-btn.active{outline:2px solid #222;outline-offset:2px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,90px);background:#171717;color:#fff;padding:12px 20px;border-radius:10px;z-index:220;transition:.25s;box-shadow:0 5px 20px #0003;font-size:14px;max-width:90%;text-align:center}
-.toast.show{transform:translate(-50%,0)}
-.overlay{display:none;position:fixed;inset:60px 0 0;background:#0006;z-index:90}
-.modal-bg{display:none;position:fixed;inset:0;background:#0008;z-index:180;align-items:center;justify-content:center;padding:18px}
-.modal-bg.show{display:flex}.modal{width:100%;max-width:390px;background:var(--card);color:var(--text);padding:20px;border-radius:14px;box-shadow:0 15px 40px #0004}
-.modal h3{font-size:17px;margin-bottom:13px}.modal input{margin-bottom:12px}
-.history-item{border:1px solid var(--border);border-left:4px solid var(--cyan);border-radius:9px;padding:12px;margin:9px 0;cursor:pointer}
-.history-item .meta{font-size:11px;color:var(--muted);margin-bottom:5px}.history-item .text{font-size:13px;white-space:pre-wrap;overflow:hidden;max-height:44px}
-body.theme-dark{--bg:#101820;--sidebar:#132b35;--card:#18252d;--text:#e8f1f5;--muted:#a8b7c0;--border:#30414b;--shadow:0 4px 18px #0003}
-body.theme-dark .tab,body.theme-dark .btn-secondary,body.theme-dark .template-card,body.theme-dark .v2-panel,body.theme-dark .v2-stat,body.theme-dark .v2-item,body.theme-dark .memo-list{background:#202f38;color:#e8f1f5;border-color:#3a4b55}
-body.theme-dark input,body.theme-dark textarea,body.theme-dark select,body.theme-dark .v2-output{background:#14232b;color:#e8f1f5;border-color:#43545e}
-body.theme-dark .memo-item:hover,body.theme-dark .memo-item.selected{background:#16413f}
-body.theme-dark .icon-btn,body.theme-dark .v2-toolbar button,body.theme-dark .v2-item-actions button{background:#263842;color:#e8f1f5;border-color:#43545e}
-body.theme-light{--bg:#eef2f6;--sidebar:#263746;--header:#101820;--card:#fff;--text:#17212b;--muted:#667482;--border:#d9e0e7}
-@media(max-width:760px){
- .header{height:56px;padding:0 12px}.menu-btn{display:block}.logo{width:35px;height:35px;flex-basis:35px}.header-title{font-size:13px}.admin-badge{padding:6px 9px;font-size:12px}
- .layout{min-height:calc(100vh - 56px)}.sidebar{position:fixed;top:56px;bottom:0;left:0;width:min(285px,84vw);z-index:110;transform:translateX(-105%);transition:transform .22s;box-shadow:8px 0 25px #0002}.sidebar.open{transform:translateX(0)}
- .overlay{inset:56px 0 0}.overlay.show{display:block}.main{padding:11px;width:100%}.card{border-radius:12px}.card-header{padding:14px}.card-body{padding:13px}
- .card-title{font-size:16px}.tabs{margin-bottom:8px}.tab{padding:10px 13px;font-size:13px}
- .memo-toolbar{align-items:stretch;flex-direction:column}.memo-toolbar input{max-width:none}.memo-list{max-height:48vh;min-height:180px}
- .memo-item{padding:12px 10px}.memo-text{font-size:14px}.memo-actions{gap:4px}.icon-btn{width:30px;height:30px}
- .memo-editbar{grid-template-columns:1fr 1fr}.memo-editbar .btn:first-child{grid-column:1/-1}
- .btn-row{flex-direction:column}.btn-row .btn{width:100%;flex:auto}.small-actions .btn{flex:1}
- .template-grid{grid-template-columns:1fr}.v2-tools{flex-direction:column}.v2-tools>*{width:100%}
-}
-@media(min-width:761px){.main{padding:24px}.card-body{padding:22px}.memo-list{max-height:520px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dragnirs Generator 2.0.2 — Discord GOS</title>
+  <style>
+    :root {
+      --cyan: #00d4c8;
+      --cyan-dark: #00b8ae;
+      --cyan-light: #e0fffd;
+      --bg: #00cfc4;
+      --sidebar: #00c4b8;
+      --header: #0d0d0d;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #666;
+      --border: #e0e0e0;
+      --danger: #ff4d4d;
+      --success: #22c55e;
+      --yellow: #f59e0b;
+      --purple: #8b5cf6;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --orange: #f97316;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: var(--header);
+      color: white;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #00d4c8, #00a89e);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: white;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-badge {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .admin-badge span {
+      width: 8px;
+      height: 8px;
+      background: var(--cyan);
+      border-radius: 50%;
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 52px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: var(--sidebar);
+      padding: 16px 0;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-title {
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 16px 12px;
+      opacity: 0.9;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      color: rgba(255,255,255,0.85);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+
+    .nav-item.active {
+      background: rgba(255,255,255,0.18);
+      color: white;
+      border-left-color: white;
+      font-weight: 600;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.9;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      max-width: 100%;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      background: var(--cyan);
+      border-radius: 2px;
+    }
+
+    .card-body {
+      padding: 16px 18px 20px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      background: #f3f4f6;
+      color: #555;
+      border: none;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: var(--cyan);
+      color: white;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #333;
+    }
+
+    .form-label span {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #fafafa;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 212, 200, 0.15);
+      background: white;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    /* Role / Mention builder */
+    .mention-builder {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mention-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: white;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mention-chip .remove {
+      opacity: 0.7;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .mention-chip .remove:hover {
+      opacity: 1;
+    }
+
+    /* Role select dropdown */
+    .role-select-wrap {
+      position: relative;
+    }
+
+    .role-select-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 9px;
+      background: #fafafa;
+      cursor: pointer;
+      font-size: 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      min-height: 44px;
+    }
+
+    .role-select-trigger:hover {
+      border-color: var(--cyan);
+    }
+
+    .role-select-value {
+      color: #555;
+      display: flex;
+      align-items: center;
+    }
+
+    .role-select-arrow {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .role-select-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      z-index: 50;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .role-select-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.12s;
+    }
+
+    .role-select-option:hover {
+      background: #f0fffe;
+    }
+
+    .role-select-option:first-child {
+      border-radius: 10px 10px 0 0;
+    }
+
+    .role-select-option:last-child {
+      border-radius: 0 0 10px 10px;
+    }
+
+    .role-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .role-name {
+      flex: 1;
+    }
+
+    .role-id-badge {
+      font-size: 10px;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .role-hidden-input {
+      display: none;
+    }
+
+    .role-select-manual {
+      border-top: 1px solid #eee;
+      color: #666;
+    }
+
+    /* Валидация — ошибки */
+    .field-error {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+    }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 12px;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .color-picker {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .color-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .color-btn:hover,
+    .color-btn.active {
+      transform: scale(1.15);
+      border-color: #333;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--cyan-dark);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Preview */
+    .preview-box {
+      background: #313338;
+      border-radius: 10px;
+      padding: 16px;
+      color: #dbdee1;
+      font-size: 15px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 120px;
+      font-family: "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    .preview-box .discord-mention {
+      background: rgba(88, 101, 242, 0.3);
+      color: #c9cdfb;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-weight: 500;
+    }
+
+    .preview-box .role-mention {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+      color: white;
+    }
+
+    .preview-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* History list */
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      border-left: 4px solid var(--cyan);
+    }
+
+    .history-item:hover {
+      border-color: var(--cyan);
+    }
+
+    .history-item .meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .history-item .text {
+      font-size: 13px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Mobile sidebar toggle */
+    .menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 22px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 90;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 52px;
+        bottom: 0;
+        z-index: 95;
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .overlay.show {
+        display: block;
+      }
+
+      .main {
+        padding: 12px;
+      }
+
+      .card-body {
+        padding: 14px;
+      }
+
+      .btn-row {
+        flex-direction: column;
+      }
+
+      .btn-row .btn {
+        width: 100%;
+      }
+    }
+
+    /* Helpers */
+    .hidden { display: none !important; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .text-muted { color: var(--muted); font-size: 13px; }
+    .flex { display: flex; gap: 8px; align-items: center; }
+    .flex-1 { flex: 1; }
+
+    /* Template cards */
+    .template-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 500px) {
+      .template-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .template-card {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fafafa;
+    }
+
+    .template-card:hover,
+    .template-card.active {
+      border-color: var(--cyan);
+      background: #f0fffe;
+    }
+
+    .template-card h4 {
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .template-card p {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1a1a1a;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 200;
+      transition: transform 0.3s ease;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Dragnirs Generator 2.0.1 additions */
+    .v2-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .v2-tools input,.v2-tools select{flex:1;min-width:160px}
+    .v2-panel{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}
+    .v2-panel h3{font-size:15px;margin-bottom:8px}
+    .v2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+    .v2-stat{background:#f8fafc;border:1px solid var(--border);padding:14px;border-radius:10px}
+    .v2-stat strong{font-size:22px;display:block;margin-bottom:4px}
+    .v2-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+    .v2-toolbar button{border:1px solid #d1d5db;background:white;border-radius:7px;padding:7px 10px;font-weight:600;cursor:pointer}
+    .v2-toolbar button:active{background:#e0fffd}
+    .v2-output{white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px;font-family:inherit}
+    .v2-note{font-size:12px;color:var(--muted);line-height:1.5}
+    .v2-item{border:1px solid var(--border);padding:12px;border-radius:9px;margin:8px 0;background:#fff}
+    .v2-item-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .v2-item-actions button{padding:6px 9px;border:1px solid var(--border);background:#fff;border-radius:7px;cursor:pointer}
+    body.theme-dark{--bg:#101820;--sidebar:#132b35;--card:#18252d;--text:#e8f1f5;--muted:#a8b7c0;--border:#30414b}
+    body.theme-dark .template-card,body.theme-dark .v2-panel,body.theme-dark .v2-stat,body.theme-dark .v2-item,body.theme-dark .v2-output{background:#202f38;color:#e8f1f5;border-color:#3a4b55}
+    body.theme-dark input,body.theme-dark textarea,body.theme-dark select{background:#14232b;color:#e8f1f5;border-color:#43545e}
+    body.theme-dark .v2-toolbar button,body.theme-dark .v2-item-actions button{background:#263842;color:#e8f1f5;border-color:#43545e}
+    body.theme-dark .template-card p{color:#b4c1c8}
+    body.theme-light{--bg:#eef2f6;--sidebar:#263746;--header:#101820;--card:#fff;--text:#17212b;--muted:#667482;--border:#d9e0e7}
+    @media(max-width:520px){.v2-grid{grid-template-columns:1fr}.v2-tools{flex-direction:column}.v2-tools input,.v2-tools select{width:100%}}
+  </style>
 </head>
 <body>
-<header class="header">
- <div class="header-left"><button class="menu-btn" id="menuBtn" aria-label="Открыть меню">☰</button><div class="logo">G</div><div class="header-title">DRAGNIRS GENERATOR <small>2.0.2</small></div></div>
- <div class="header-right"><div class="admin-badge"><span></span>GOS</div></div>
-</header>
-<div class="overlay" id="overlay"></div>
-<div class="layout">
-<aside class="sidebar" id="sidebar">
- <div class="sidebar-title">МЕНЮ</div>
- <div class="nav-item active" data-page="memo"><span class="nav-icon">▤</span>Памятка</div>
- <div class="nav-item" data-page="templates"><span class="nav-icon">▧</span>Шаблоны</div>
- <div class="nav-item" data-page="custom"><span class="nav-icon">✎</span>Свой формат</div>
- <div class="nav-item" data-page="mentions"><span class="nav-icon">＠</span>Роли и теги</div>
- <div class="nav-item" data-page="editor"><span class="nav-icon">✍</span>Редактор</div>
- <div class="nav-item" data-page="ai"><span class="nav-icon">✦</span>ИИ-помощник</div>
- <div class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Настройки</div>
- <div class="nav-item" data-page="history"><span class="nav-icon">◷</span>История</div>
-</aside>
-<main class="main">
-<section id="page-memo" class="card">
- <div class="card-header"><div class="card-title" id="memoTitle">Правила</div><div class="small-actions"><button class="btn btn-secondary" id="renameTabBtn">✎ Имя вкладки</button><button class="btn btn-secondary" id="delTabBtn">Удалить вкладку</button></div></div>
- <div class="card-body">
-  <div class="tabs" id="memoTabsList"></div>
-  <div class="memo-toolbar"><input type="search" id="memoSearch" placeholder="⌕ Поиск по пунктам…"><span class="text-muted" id="memoCount">0 пунктов</span></div>
-  <div class="memo-list" id="memoList"></div>
-  <div class="form-group"><label class="form-label" for="memoInput" id="memoInputLabel">Новый пункт или текст для изменения</label><textarea id="memoInput" rows="3" placeholder="Введите текст пункта…" autocomplete="off"></textarea></div>
-  <div class="memo-editbar">
-   <button class="btn btn-primary" id="memoAddBtn">＋ Добавить / сохранить</button>
-   <button class="btn btn-secondary" id="memoEditBtn">✎ Изменить выбранное</button>
-   <button class="btn btn-danger" id="memoDeleteBtn">Удалить пункт</button>
+  <div class="header">
+    <div class="header-left">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <div class="logo">G</div>
+      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.0.2</small></div>
+    </div>
+    <div class="header-right">
+      <div class="admin-badge">
+        <span></span>
+        GOS
+      </div>
+    </div>
   </div>
-  <button class="btn btn-secondary btn-block mt-2 hidden" id="memoCancelBtn">Отмена редактирования</button>
-  <hr class="section-divider">
-  <button class="btn btn-primary btn-block" id="memoNewTabBtn">＋ Новая вкладка</button>
- </div>
-</section>
 
-<section id="page-templates" class="card hidden"><div class="card-header"><div class="card-title">Шаблоны сообщений</div></div><div class="card-body">
- <p class="text-muted mb-2">Выбери шаблон, заполни поля и получи готовый текст для Discord.</p>
- <div class="v2-tools"><input id="templateSearch" placeholder="Поиск по шаблонам…"><select id="templateCategory"><option value="all">Все категории</option><option value="regular">Обычные фракции</option><option value="opg">ОПГ</option><option value="news">Новости</option></select></div>
- <div class="template-grid" id="templateGrid"></div>
-</div></section>
+  <div class="overlay" id="overlay"></div>
 
-<section id="page-generator" class="card hidden"><div class="card-header"><div class="card-title" id="genTitle">Генератор</div><button class="btn btn-secondary" id="backToTemplates">← Назад</button></div><div class="card-body">
- <div id="formFields"></div><div class="form-group mt-3"><label class="form-label">Дополнительный текст <span>(необязательно)</span></label><textarea id="extraText" placeholder="Дополнительный текст в конце сообщения…"></textarea></div>
- <button class="btn btn-primary btn-block" id="generateBtn">Сгенерировать</button>
- <div id="previewSection" class="mt-3 hidden"><div class="preview-label">ПРЕДПРОСМОТР DISCORD</div><div class="preview-box" id="previewBox"></div><div class="btn-row"><button class="btn btn-success" id="copyBtn">📋 Скопировать</button><button class="btn btn-secondary" id="saveHistoryBtn">💾 В историю</button></div></div>
-</div></section>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-title">Меню</div>
+      <div class="nav-item active" data-page="templates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Шаблоны
+      </div>
+      <div class="nav-item" data-page="custom">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Свой формат
+      </div>
+      <div class="nav-item" data-page="mentions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Роли и теги
+      </div>
+      <div class="nav-item" data-page="editor">✍️ Редактор</div>
+      <div class="nav-item" data-page="ai">🤖 ИИ-помощник</div>
+      <div class="nav-item" data-page="settings">⚙️ Настройки</div>
+      <div class="nav-item" data-page="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        История
+      </div>
+    </aside>
 
-<section id="page-custom" class="card hidden"><div class="card-header"><div class="card-title">Свой формат</div></div><div class="card-body">
- <p class="text-muted mb-2">Создай собственный шаблон. Плейсхолдеры можно добавлять в фигурных скобках: {имя}, {фракция}, {роль}, {тег}, {срок}.</p>
- <div class="form-group"><label class="form-label">Название шаблона</label><input id="customName" placeholder="Например: Назначение лидера"></div>
- <div class="form-group"><label class="form-label">Шаблон сообщения</label><textarea id="customTemplate" rows="8" placeholder="Приветствую, уважаемые граждане!&#10;&#10;Новый {роль} назначен {тег}."></textarea></div>
- <div class="form-group"><label class="form-label">Плейсхолдеры <span>(через запятую)</span></label><input id="customPlaceholders" placeholder="роль, тег, фракция, имя"></div>
- <div class="btn-row"><button class="btn btn-primary" id="useCustomBtn">Использовать формат</button><button class="btn btn-secondary" id="saveCustomTemplateBtn">Сохранить шаблон</button></div><div id="savedTemplateList" class="mt-3"></div>
-</div></section>
+    <main class="main">
+      <!-- PAGE: Templates -->
+      <div id="page-templates" class="card">
+        <div class="card-header">
+          <div class="card-title">Шаблоны сообщений</div>
+        </div>
+        <div class="card-body">
+          <p class="text-muted mb-2">Выбери шаблон и заполни поля. Всё кастомизируется.</p>
+          <div class="v2-tools"><input id="templateSearch" placeholder="Поиск по шаблонам…" /><select id="templateCategory" aria-label="Категория шаблонов"><option value="all">Все шаблоны</option><option value="regular">Обычные фракции</option><option value="opg">ОПГ</option></select></div>
+          <div class="template-grid" id="templateGrid"></div>
+        </div>
+      </div>
 
-<section id="page-mentions" class="card hidden"><div class="card-header"><div class="card-title">Роли и теги Discord</div></div><div class="card-body">
- <p class="text-muted mb-2">Нажми на сохранённую роль, чтобы скопировать настоящий Discord-пинг. Для этого укажи ID роли.</p>
- <div class="form-group"><label class="form-label">Название роли</label><input id="newMentionText" placeholder="Например: МЗ-А | Лидер фракции"></div>
- <div class="form-group"><label class="form-label">ID роли Discord <span>(необязательно)</span></label><input id="newMentionId" inputmode="numeric" placeholder="1177673468532244490"></div>
- <div class="form-group"><label class="form-label">Цвет</label><div class="color-picker" id="colorPicker"><button class="color-btn active" data-color="#5865F2" style="background:#5865F2"></button><button class="color-btn" data-color="#ed4245" style="background:#ed4245"></button><button class="color-btn" data-color="#57F287" style="background:#57F287"></button><button class="color-btn" data-color="#fee75c" style="background:#fee75c"></button><button class="color-btn" data-color="#eb459e" style="background:#eb459e"></button><button class="color-btn" data-color="#f97316" style="background:#f97316"></button><button class="color-btn" data-color="#00d4c8" style="background:#00d4c8"></button><button class="color-btn" data-color="#8b5cf6" style="background:#8b5cf6"></button><button class="color-btn" data-color="#64748b" style="background:#64748b"></button></div></div>
- <button class="btn btn-primary btn-block" id="addMentionBtn">＋ Добавить роль</button><hr class="section-divider"><div class="form-label">Сохранённые роли и теги</div><div class="mention-builder" id="savedMentions"></div>
-</div></section>
+      <!-- PAGE: Generator (after choosing template) -->
+      <div id="page-generator" class="card hidden">
+        <div class="card-header">
+          <div class="card-title" id="genTitle">Генератор</div>
+          <button class="btn btn-secondary" id="backToTemplates" style="padding:7px 12px;font-size:13px;">← Назад</button>
+        </div>
+        <div class="card-body">
+          <div id="formFields"></div>
 
-<section id="page-editor" class="card hidden"><div class="card-header"><div class="card-title">Редактор Discord</div></div><div class="card-body">
- <p class="text-muted mb-2">Собирай сообщение вручную и сразу проверяй его предпросмотр.</p>
- <div class="v2-toolbar"><button data-wrap="**">Жирный</button><button data-wrap="*">Курсив</button><button data-wrap="__">Подчёркнутый</button><button data-wrap="~~">Зачёркнутый</button><button data-prefix="> ">Цитата</button><button data-prefix="- ">Список</button></div>
- <textarea id="editorText" rows="10" placeholder="Напиши сообщение для Discord…"></textarea>
- <div class="btn-row"><button class="btn btn-primary" id="editorPreviewBtn">Предпросмотр</button><button class="btn btn-success" id="editorCopyBtn">Скопировать</button><button class="btn btn-secondary" id="editorSaveBtn">В архив</button></div>
- <div class="form-group mt-3"><div class="preview-label">ПРЕДПРОСМОТР</div><div id="editorPreview" class="v2-output"></div></div>
-</div></section>
+          <div class="form-group mt-3">
+            <div class="form-label">Дополнительный текст <span>(необязательно)</span></div>
+            <textarea id="extraText" placeholder="Любой дополнительный текст в конце сообщения..."></textarea>
+          </div>
 
-<section id="page-ai" class="card hidden"><div class="card-header"><div class="card-title">Dragnirs AI</div></div><div class="card-body">
- <div class="v2-panel"><h3>ИИ-помощник</h3><p class="text-muted">Интерфейс подготовки текста. Для реальной обработки необходимо подключить API ИИ — ключ нельзя безопасно хранить в открытом HTML на GitHub Pages.</p></div>
- <div class="form-group"><label class="form-label">Что нужно сделать?</label><select id="aiTask"><option value="create">Создать объявление</option><option value="improve">Улучшить текст</option><option value="proofread">Исправить ошибки</option></select></div>
- <div class="form-group"><label class="form-label">Текст или описание</label><textarea id="aiPrompt" rows="6" placeholder="Опиши задачу или вставь текст…"></textarea></div>
- <button class="btn btn-primary btn-block" id="runAiBtn">Подготовить запрос</button><div id="aiStatus" class="text-muted mt-2">ИИ не подключён. Можно подготовить текст и скопировать его для обработки.</div>
- <div class="form-group mt-3"><label class="form-label">Результат</label><textarea id="aiResult" rows="8"></textarea></div><div class="btn-row"><button class="btn btn-success" id="aiCopyBtn">Скопировать</button><button class="btn btn-secondary" id="aiToEditorBtn">В редактор</button></div>
-</div></section>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-block" id="generateBtn">Сгенерировать</button>
+          </div>
 
-<section id="page-settings" class="card hidden"><div class="card-header"><div class="card-title">Настройки</div></div><div class="card-body">
- <div class="v2-panel"><h3>Оформление</h3><div class="form-group"><label class="form-label">Тема</label><select id="themeSelect"><option value="teal">Бирюзовая</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div></div>
- <div class="v2-panel"><h3>Резервная копия</h3><p class="text-muted">Экспортируй свои памятки, роли, шаблоны и историю в JSON-файл.</p><div class="btn-row"><button class="btn btn-primary" id="exportDataBtn">Экспорт данных</button><button class="btn btn-secondary" id="importDataBtn">Импорт данных</button><input id="importDataFile" type="file" accept="application/json" class="hidden"></div></div>
-</div></section>
+          <div class="mt-3" id="previewSection" style="display:none;">
+            <div class="preview-label">Превью (как будет в Discord)</div>
+            <div class="preview-box" id="previewBox"></div>
+            <div class="btn-row">
+              <button class="btn btn-success btn-block" id="copyBtn">📋 Скопировать</button>
+              <button class="btn btn-secondary" id="saveHistoryBtn">💾 В историю</button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-<section id="page-history" class="card hidden"><div class="card-header"><div class="card-title">История сообщений</div><button class="btn btn-secondary" id="clearHistoryBtn">Очистить</button></div><div class="card-body"><input id="historySearch" type="search" placeholder="Поиск в истории…"><div id="historyList" class="mt-2"></div></div></section>
-</main></div>
-<div class="modal-bg" id="memoModal"><div class="modal"><h3 id="memoModalTitle">Новая вкладка</h3><input id="newMemoTabName" placeholder="Название вкладки…"><div class="btn-row"><button class="btn btn-secondary" id="memoModalCancel">Отмена</button><button class="btn btn-primary" id="memoModalOk">Сохранить</button></div></div></div>
-<div class="toast" id="toast"></div>
-<script>
-const $=id=>document.getElementById(id);
-const read=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??f}catch{return f}};
-const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2100)}
-async function copyText(s){try{await navigator.clipboard.writeText(s);toast('Скопировано')}catch{const x=document.createElement('textarea');x.value=s;document.body.append(x);x.select();document.execCommand('copy');x.remove();toast('Скопировано')}}
-function showPage(id){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$('page-'+id).classList.remove('hidden');document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===id));closeSidebar();if(id==='memo'){memoRenderTabs();memoRenderList()}if(id==='mentions')renderMentions();if(id==='history')renderHistory();if(id==='templates')renderTemplates();if(id==='custom')renderCustomList()}
-document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.page)));
-function openSidebar(){$('sidebar').classList.add('open');$('overlay').classList.add('show')}function closeSidebar(){$('sidebar').classList.remove('open');$('overlay').classList.remove('show')}
-$('menuBtn').onclick=openSidebar;$('overlay').onclick=closeSidebar;
+      <!-- PAGE: Custom format -->
+      <div id="page-custom" class="card hidden">
+        <div class="card-header">
+          <div class="card-title">Свой формат</div>
+        </div>
+        <div class="card-body">
+          <p class="text-muted mb-2">
+            Пиши свой шаблон. Используй плейсхолдеры:<br>
+            <code>{имя}</code> <code>{фракция}</code> <code>{роль}</code> <code>{тег}</code> <code>{срок}</code> и любые свои.
+          </p>
 
-/* ПАМЯТКА */
-const MEMO_KEY='gos_pamyatka';let memoData=read(MEMO_KEY,null);if(!memoData||typeof memoData!=='object'||Array.isArray(memoData)||!Object.keys(memoData).length)memoData={'Правила':[]};
-let currentMemoTab=Object.keys(memoData)[0],editMemoIndex=null,selectedMemoIndex=null,modalMode='new';
-function memoSave(){write(MEMO_KEY,memoData)}
-function memoRenderTabs(){$('memoTabsList').innerHTML=Object.keys(memoData).map(n=>`<button class="tab ${n===currentMemoTab?'active':''}" data-tab="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('');$('memoTabsList').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{currentMemoTab=b.dataset.tab;selectedMemoIndex=editMemoIndex=null;$('memoInput').value='';$('memoCancelBtn').classList.add('hidden');memoRenderTabs();memoRenderList()})}
-function memoRenderList(){const all=memoData[currentMemoTab]||[],q=$('memoSearch').value.trim().toLowerCase(),items=all.map((t,i)=>({t,i})).filter(x=>x.t.toLowerCase().includes(q));$('memoTitle').textContent=currentMemoTab;$('memoCount').textContent=`${all.length} пунктов`;if(!items.length){$('memoList').innerHTML=`<div class="memo-empty">${q?'Ничего не найдено.':'Пока пусто. Добавь первый пункт ниже.'}</div>`;return}
-$('memoList').innerHTML=items.map(({t,i})=>`<div class="memo-item ${selectedMemoIndex===i?'selected':''}" data-i="${i}"><span class="memo-num">${i+1}.</span><span class="memo-text">${escapeHtml(t)}</span><span class="memo-actions"><button class="icon-btn" data-edit="${i}" aria-label="Изменить">✎</button><button class="icon-btn" data-del="${i}" aria-label="Удалить">×</button></span></div>`).join('');
-$('memoList').querySelectorAll('.memo-item').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('button'))return;selectedMemoIndex=+el.dataset.i;memoRenderList()}));
-$('memoList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=e=>{e.stopPropagation();selectedMemoIndex=+b.dataset.edit;memoStartEdit()});
-$('memoList').querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.stopPropagation();selectedMemoIndex=+b.dataset.del;memoDelete()})}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function memoAddOrSave(){const v=$('memoInput').value.trim();if(!v)return toast('Введите текст');if(editMemoIndex!==null){memoData[currentMemoTab][editMemoIndex]=v;toast('Изменено')}else{memoData[currentMemoTab].push(v);toast('Добавлено')}editMemoIndex=selectedMemoIndex=null;$('memoInput').value='';$('memoCancelBtn').classList.add('hidden');memoSave();memoRenderList()}
-function memoStartEdit(){if(selectedMemoIndex===null)return toast('Сначала выбери пункт');editMemoIndex=selectedMemoIndex;$('memoInput').value=memoData[currentMemoTab][editMemoIndex];$('memoInput').focus();$('memoCancelBtn').classList.remove('hidden');$('memoInputLabel').textContent='Редактирование выбранного пункта'}
-function memoDelete(){if(selectedMemoIndex===null)return toast('Сначала выбери пункт');if(!confirm('Удалить выбранный пункт?'))return;memoData[currentMemoTab].splice(selectedMemoIndex,1);selectedMemoIndex=editMemoIndex=null;$('memoInput').value='';$('memoCancelBtn').classList.add('hidden');memoSave();memoRenderList();toast('Удалено')}
-function memoCancel(){editMemoIndex=selectedMemoIndex=null;$('memoInput').value='';$('memoCancelBtn').classList.add('hidden');$('memoInputLabel').textContent='Новый пункт или текст для изменения';memoRenderList()}
-function openMemoModal(mode){modalMode=mode;$('memoModalTitle').textContent=mode==='new'?'Новая вкладка':'Переименовать вкладку';$('newMemoTabName').value=mode==='rename'?currentMemoTab:'';$('memoModal').classList.add('show');$('newMemoTabName').focus()}
-function closeMemoModal(){$('memoModal').classList.remove('show')}
-function memoModalSave(){const n=$('newMemoTabName').value.trim();if(!n)return toast('Введи название');if(modalMode==='new'){if(memoData[n])return toast('Такая вкладка уже есть');memoData[n]=[];currentMemoTab=n;toast('Вкладка создана')}else{if(n!==currentMemoTab&&memoData[n])return toast('Такое название уже есть');const data=memoData[currentMemoTab];delete memoData[currentMemoTab];memoData[n]=data;currentMemoTab=n;toast('Название изменено')}memoSave();closeMemoModal();memoRenderTabs();memoRenderList()}
-function memoDeleteTab(){if(currentMemoTab==='Правила')return toast('Основную вкладку «Правила» удалить нельзя');if(!confirm(`Удалить вкладку «${currentMemoTab}» вместе со всеми пунктами?`))return;delete memoData[currentMemoTab];currentMemoTab=Object.keys(memoData)[0]||'Правила';if(!memoData[currentMemoTab])memoData[currentMemoTab]=[];memoSave();memoRenderTabs();memoRenderList();toast('Вкладка удалена')}
-$('memoAddBtn').onclick=memoAddOrSave;$('memoEditBtn').onclick=memoStartEdit;$('memoDeleteBtn').onclick=memoDelete;$('memoCancelBtn').onclick=memoCancel;$('memoNewTabBtn').onclick=()=>openMemoModal('new');$('renameTabBtn').onclick=()=>openMemoModal('rename');$('delTabBtn').onclick=memoDeleteTab;$('memoModalCancel').onclick=closeMemoModal;$('memoModalOk').onclick=memoModalSave;$('memoSearch').oninput=memoRenderList;
-$('memoInput').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')memoAddOrSave()});$('newMemoTabName').addEventListener('keydown',e=>{if(e.key==='Enter')memoModalSave()});
+          <div class="form-group">
+            <div class="form-label">Название шаблона</div>
+            <input type="text" id="customName" placeholder="Например: Назначение лидера" />
+          </div>
 
-/* РОЛИ И ТЕГИ */
-const defaultRoles=[{text:'Лидер ФСБ',id:'1177673463197077515',color:'#5865F2'},{text:'Право',id:'1177673462182060144',color:'#57F287'},{text:'МВД-А',id:'1177673464736399481',color:'#3b82f6'},{text:'МВД-Ю',id:'1177673465885622353',color:'#3b82f6'},{text:'МЗ-А',id:'1177673468532244490',color:'#ed4245'},{text:'МЗ-Ю',id:'1177673469157199965',color:'#ed4245'},{text:'СМИ',id:'1177673470176411720',color:'#f97316'}];
-let savedMentions=read('gos_mentions',null);if(!Array.isArray(savedMentions))savedMentions=[...defaultRoles];else defaultRoles.forEach(d=>{if(!savedMentions.some(x=>x.id===d.id))savedMentions.push(d)});write('gos_mentions',savedMentions);let selectedColor='#5865F2';
-function mentionValue(m){return m.id?`<@&${m.id}>`:m.text.startsWith('@')?m.text:`@${m.text}`}
-function renderMentions(){$('savedMentions').innerHTML=savedMentions.length?savedMentions.map((m,i)=>`<span class="mention-chip" style="background:${escapeHtml(m.color||'#5865F2')}" data-copy="${i}">${escapeHtml(m.text)} ${m.id?'✓':''}<span class="remove" data-remove="${i}">×</span></span>`).join(''):'<p class="text-muted">Пока нет сохранённых ролей.</p>';$('savedMentions').querySelectorAll('[data-copy]').forEach(x=>x.onclick=e=>{if(e.target.dataset.remove!==undefined)return;copyText(mentionValue(savedMentions[+x.dataset.copy]))});$('savedMentions').querySelectorAll('[data-remove]').forEach(x=>x.onclick=e=>{e.stopPropagation();savedMentions.splice(+x.dataset.remove,1);write('gos_mentions',savedMentions);renderMentions()})}
-$('colorPicker').querySelectorAll('.color-btn').forEach(b=>b.onclick=()=>{$('colorPicker').querySelectorAll('.color-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');selectedColor=b.dataset.color});
-$('addMentionBtn').onclick=()=>{const text=$('newMentionText').value.trim(),id=$('newMentionId').value.trim();if(!text)return toast('Введи название');if(id&&!/^\d+$/.test(id))return toast('ID должен содержать только цифры');savedMentions.push({text,id,color:selectedColor});write('gos_mentions',savedMentions);$('newMentionText').value=$('newMentionId').value='';renderMentions();toast('Роль добавлена')};
+          <div class="form-group">
+            <div class="form-label">Шаблон сообщения</div>
+            <textarea id="customTemplate" rows="8" placeholder="Приветствую, Уважаемые граждане!
 
-/* ИСТОРИЯ */
-let history=read('gos_history',[]);
-function addHistory(text){history.unshift({text,date:new Date().toLocaleString('ru-RU')});history=history.slice(0,150);write('gos_history',history)}
-function renderHistory(){const q=$('historySearch').value.toLowerCase();const arr=history.filter(x=>x.text.toLowerCase().includes(q));$('historyList').innerHTML=arr.length?arr.map((x,i)=>`<div class="history-item" data-h="${history.indexOf(x)}"><div class="meta">${escapeHtml(x.date||'')}</div><div class="text">${escapeHtml(x.text)}</div><div class="small-actions mt-2"><button class="btn btn-secondary" data-copy-h="${history.indexOf(x)}">Скопировать</button><button class="btn btn-danger" data-del-h="${history.indexOf(x)}">Удалить</button></div></div>`).join(''):'<p class="text-muted mt-2">История пока пуста.</p>';$('historyList').querySelectorAll('[data-copy-h]').forEach(b=>b.onclick=()=>copyText(history[+b.dataset.copyH].text));$('historyList').querySelectorAll('[data-del-h]').forEach(b=>b.onclick=()=>{history.splice(+b.dataset.delH,1);write('gos_history',history);renderHistory()})}
-$('historySearch').oninput=renderHistory;$('clearHistoryBtn').onclick=()=>{if(confirm('Очистить всю историю?')){history=[];write('gos_history',history);renderHistory()}};
+По итогам обзвона новый {роль} назначен {тег}
 
-/* ШАБЛОНЫ И ГЕНЕРАТОР */
-let templates=read('dragnirs_templates',[
- {name:'Новость',category:'news',fields:['Заголовок','Текст новости','Автор'],body:'**{Заголовок}**\n\n{Текст новости}\n\nАвтор: {Автор}'},
- {name:'Срочная новость',category:'news',fields:['Текст'],body:'🚨 **СРОЧНАЯ НОВОСТЬ**\n\n{Текст}'},
- {name:'Сплетни',category:'news',fields:['Кто','Кого','Где'],body:'**Сплетни:** {Кто} / {Кого} / {Где}'},
- ...['Курганская','Кавказская','Ореховская','Тамбовская'].map(n=>({name:`ОПГ — ${n}`,category:'opg',fields:['Заголовок','Текст','Автор'],body:'**{Заголовок}**\n\n{Текст}\n\nАвтор: {Автор}'})),
- {name:'Обычное объявление',category:'regular',fields:['Заголовок','Текст','Автор'],body:'**{Заголовок}**\n\n{Текст}\n\nАвтор: {Автор}'}
-]);let activeTemplate=null,lastGenerated='';
-function renderTemplates(){const q=$('templateSearch').value.toLowerCase(),cat=$('templateCategory').value;const arr=templates.filter(t=>(cat==='all'||t.category===cat)&&t.name.toLowerCase().includes(q));$('templateGrid').innerHTML=arr.map(t=>`<div class="template-card" data-template="${templates.indexOf(t)}"><h4>${escapeHtml(t.name)}</h4><p>${escapeHtml(t.body.slice(0,110))}</p></div>`).join('')||'<p class="text-muted">Шаблоны не найдены.</p>';$('templateGrid').querySelectorAll('[data-template]').forEach(x=>x.onclick=()=>openTemplate(templates[+x.dataset.template]))}
-$('templateSearch').oninput=renderTemplates;$('templateCategory').onchange=renderTemplates;
-function openTemplate(t){activeTemplate=t;$('genTitle').textContent=t.name;$('formFields').innerHTML=t.fields.map((f,i)=>`<div class="form-group"><label class="form-label">${escapeHtml(f)}</label><textarea rows="2" data-field="${i}" placeholder="Введите: ${escapeHtml(f)}"></textarea></div>`).join('');$('extraText').value='';$('previewSection').classList.add('hidden');showPage('generator')}
-$('backToTemplates').onclick=()=>showPage('templates');
-$('generateBtn').onclick=()=>{if(!activeTemplate)return;let out=activeTemplate.body;activeTemplate.fields.forEach((f,i)=>{const v=$('formFields').querySelector(`[data-field="${i}"]`).value;out=out.replaceAll(`{${f}}`,v)});if($('extraText').value.trim())out+='\n\n'+$('extraText').value.trim();lastGenerated=out;$('previewBox').textContent=out;$('previewSection').classList.remove('hidden')};
-$('copyBtn').onclick=()=>copyText(lastGenerated);$('saveHistoryBtn').onclick=()=>{if(lastGenerated){addHistory(lastGenerated);toast('Добавлено в историю')}};
-$('saveCustomTemplateBtn').onclick=()=>{const name=$('customName').value.trim(),body=$('customTemplate').value;if(!name||!body)return toast('Заполни название и шаблон');const fields=$('customPlaceholders').value.split(',').map(x=>x.trim()).filter(Boolean);templates.push({name,category:'regular',fields,body});write('dragnirs_templates',templates);renderCustomList();toast('Шаблон сохранён')};
-function renderCustomList(){$('savedTemplateList').innerHTML='<div class="form-label">Сохранённые шаблоны</div>'+templates.map((t,i)=>`<div class="v2-item"><b>${escapeHtml(t.name)}</b><div class="v2-item-actions"><button data-use-t="${i}">Использовать</button><button data-del-t="${i}">Удалить</button></div></div>`).join('');$('savedTemplateList').querySelectorAll('[data-use-t]').forEach(b=>b.onclick=()=>openTemplate(templates[+b.dataset.useT]));$('savedTemplateList').querySelectorAll('[data-del-t]').forEach(b=>b.onclick=()=>{const i=+b.dataset.delT;if(confirm('Удалить этот шаблон?')){templates.splice(i,1);write('dragnirs_templates',templates);renderCustomList()}})}
-$('useCustomBtn').onclick=()=>{const name=$('customName').value.trim(),body=$('customTemplate').value;if(!name||!body)return toast('Заполни название и шаблон');const fields=$('customPlaceholders').value.split(',').map(x=>x.trim()).filter(Boolean);openTemplate({name,body,fields})};
+Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!
 
-/* РЕДАКТОР */
-function editorUpdate(){$('editorPreview').textContent=$('editorText').value}
-$('editorPreviewBtn').onclick=editorUpdate;$('editorCopyBtn').onclick=()=>copyText($('editorText').value);$('editorSaveBtn').onclick=()=>{if(!$('editorText').value.trim())return toast('Нет текста');addHistory($('editorText').value);toast('Сохранено в историю')};
-document.querySelectorAll('[data-wrap]').forEach(b=>b.onclick=()=>{const t=$('editorText'),a=t.selectionStart,z=t.selectionEnd,mark=b.dataset.wrap,sel=t.value.slice(a,z)||'текст';t.setRangeText(mark+sel+mark,a,z,'select');t.focus();editorUpdate()});
-document.querySelectorAll('[data-prefix]').forEach(b=>b.onclick=()=>{const t=$('editorText'),a=t.selectionStart,z=t.selectionEnd,sel=t.value.slice(a,z)||'текст';t.setRangeText(sel.split('\n').map(x=>b.dataset.prefix+x).join('\n'),a,z,'select');t.focus();editorUpdate()});
-$('editorText').oninput=editorUpdate;
+Фракция заморожена на 24 часа."></textarea>
+          </div>
 
-/* ИИ — безопасная подготовка запроса без ложного обещания подключения */
-$('runAiBtn').onclick=()=>{const task=$('aiTask').value,p=$('aiPrompt').value.trim();if(!p)return toast('Введи текст или описание');const labels={create:'Создай объявление для Discord на основе описания',improve:'Улучши стиль и структуру текста, сохрани смысл',proofread:'Исправь орфографию и пунктуацию, не меняя смысл'};$('aiResult').value=labels[task]+':\n\n'+p;$('aiStatus').textContent='Запрос подготовлен. Для автоматической обработки подключи безопасный серверный API.';toast('Запрос подготовлен')};
-$('aiCopyBtn').onclick=()=>copyText($('aiResult').value);$('aiToEditorBtn').onclick=()=>{$('editorText').value=$('aiResult').value;editorUpdate();showPage('editor')};
+          <div class="form-group">
+            <div class="form-label">Плейсхолдеры (через запятую)</div>
+            <input type="text" id="customPlaceholders" placeholder="роль, тег, фракция, имя" />
+          </div>
 
-/* ТЕМА И РЕЗЕРВНОЕ КОПИРОВАНИЕ */
-function applyTheme(theme){document.body.classList.remove('theme-dark','theme-light');if(theme==='dark')document.body.classList.add('theme-dark');if(theme==='light')document.body.classList.add('theme-light');$('themeSelect').value=theme;localStorage.setItem('dragnirs_v2_theme',theme)}
-$('themeSelect').onchange=()=>applyTheme($('themeSelect').value);applyTheme(localStorage.getItem('dragnirs_v2_theme')||'teal');
-$('exportDataBtn').onclick=()=>{const data={version:'2.0.2',memoData,savedMentions,history,templates,theme:localStorage.getItem('dragnirs_v2_theme')||'teal'};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dragnirs-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Резервная копия создана')};
-$('importDataBtn').onclick=()=>$('importDataFile').click();
-$('importDataFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!confirm('Импорт заменит текущие сохранённые данные. Продолжить?'))return;if(d.memoData&&typeof d.memoData==='object'){memoData=d.memoData;currentMemoTab=Object.keys(memoData)[0]||'Правила';write(MEMO_KEY,memoData)}if(Array.isArray(d.savedMentions)){savedMentions=d.savedMentions;write('gos_mentions',savedMentions)}if(Array.isArray(d.history)){history=d.history;write('gos_history',history)}if(Array.isArray(d.templates)){templates=d.templates;write('dragnirs_templates',templates)}if(d.theme)applyTheme(d.theme);memoRenderTabs();memoRenderList();renderMentions();renderHistory();toast('Данные импортированы')}catch{toast('Не удалось прочитать файл резервной копии')}e.target.value=''};
+          <div class="btn-row"><button class="btn btn-primary btn-block" id="useCustomBtn">Использовать этот формат</button><button class="btn btn-secondary" id="saveCustomTemplateBtn">Сохранить шаблон</button></div>
+          <div id="savedTemplateList" class="mt-3"></div>
+        </div>
+      </div>
 
-/* ИНИЦИАЛИЗАЦИЯ */
-memoRenderTabs();memoRenderList();renderMentions();renderHistory();renderTemplates();
-</script>
-</body></html>
+      <!-- PAGE: Mentions / Roles -->
+      <div id="page-mentions" class="card hidden">
+        <div class="card-header">
+          <div class="card-title">Роли и теги</div>
+        </div>
+        <div class="card-body">
+          <p class="text-muted mb-2">
+            Здесь хранятся роли. Если указан <b>ID роли</b> — при вставке будет настоящий пинг Discord (<code>&lt;@&amp;ID&gt;</code>).
+          </p>
+
+          <div class="form-group">
+            <div class="form-label">Название (как отображается)</div>
+            <input type="text" id="newMentionText" placeholder="МЗ-А | Лидер фракции" />
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">ID роли Discord <span>(необязательно, но нужно для настоящего пинга)</span></div>
+            <input type="text" id="newMentionId" placeholder="1177673468532244490" />
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">Цвет</div>
+            <div class="color-picker" id="colorPicker">
+              <div class="color-btn active" data-color="#5865F2" style="background:#5865F2"></div>
+              <div class="color-btn" data-color="#ed4245" style="background:#ed4245"></div>
+              <div class="color-btn" data-color="#57F287" style="background:#57F287"></div>
+              <div class="color-btn" data-color="#fee75c" style="background:#fee75c"></div>
+              <div class="color-btn" data-color="#eb459e" style="background:#eb459e"></div>
+              <div class="color-btn" data-color="#f97316" style="background:#f97316"></div>
+              <div class="color-btn" data-color="#00d4c8" style="background:#00d4c8"></div>
+              <div class="color-btn" data-color="#8b5cf6" style="background:#8b5cf6"></div>
+              <div class="color-btn" data-color="#64748b" style="background:#64748b"></div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="addMentionBtn">Добавить</button>
+
+          <div class="mt-3">
+            <div class="form-label">Твои роли и теги</div>
+            <div class="mention-builder" id="savedMentions"></div>
+            <p class="text-muted mt-2" style="font-size:12px;">Нажми на роль, чтобы скопировать её пинг</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: History -->
+      <div id="page-history" class="card hidden">
+        <div class="card-header">
+          <div class="card-title">История</div>
+          <button class="btn btn-secondary" id="clearHistoryBtn" style="padding:7px 12px;font-size:13px;">Очистить</button>
+        </div>
+        <div class="card-body">
+          <div class="v2-tools"><input id="historySearch" placeholder="Поиск в архиве…" /></div>
+          <div id="historyList">
+            <p class="text-muted">Пока пусто. Сгенерированные сообщения будут здесь.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-editor" class="card hidden">
+        <div class="card-header"><div class="card-title">Редактор Discord</div></div>
+        <div class="card-body">
+          <p class="text-muted mb-2">Собирай сообщение вручную и сразу проверяй его предпросмотр.</p>
+          <div class="v2-toolbar">
+            <button type="button" data-wrap="**">Жирный</button><button type="button" data-wrap="*">Курсив</button><button type="button" data-wrap="__">Подчёркнутый</button><button type="button" data-wrap="~~">Зачёркнутый</button><button type="button" data-prefix="> ">Цитата</button><button type="button" data-prefix="- ">Список</button><button type="button" data-prefix="```
+">Блок кода</button>
+          </div>
+          <textarea id="editorText" rows="10" placeholder="Напиши сообщение для Discord…"></textarea>
+          <div class="btn-row mt-2"><button class="btn btn-primary" id="editorPreviewBtn">Предпросмотр</button><button class="btn btn-success" id="editorCopyBtn">Скопировать</button><button class="btn btn-secondary" id="editorSaveBtn">В архив</button></div>
+          <div class="form-group mt-3"><div class="preview-label">Предпросмотр</div><div id="editorPreview" class="v2-output"></div></div>
+          <p class="v2-note">Подсказка: Discord-разметка сохраняется как обычный текст и применяется после отправки сообщения в Discord.</p>
+        </div>
+      </div>
+      <div id="page-ai" class="card hidden">
+        <div class="card-header"><div class="card-title">Dragnirs AI</div></div>
+        <div class="card-body">
+          <div class="v2-panel"><h3>ИИ-помощник для объявлений</h3><p class="v2-note">ИИ может составить объявление, исправить ошибки, сократить или улучшить текст. Для реальных ответов нужен защищённый серверный API-посредник.</p></div>
+          <div class="form-group"><label class="form-label">Что нужно сделать?</label><select id="aiTask"><option value="create">Создать объявление</option><option value="improve">Улучшить текст</option><option value="proofread">Исправить ошибки</option><option value="shorten">Сократить</option><option value="expand">Расширить</option></select></div>
+          <div class="form-group"><label class="form-label">Текст или описание задачи</label><textarea id="aiPrompt" rows="6" placeholder="Например: составь официальное объявление об открытии заявок на пост лидера…"></textarea></div>
+          <button class="btn btn-primary btn-block" id="runAiBtn">Обработать с помощью ИИ</button>
+          <div id="aiStatus" class="text-muted mt-2">ИИ пока не подключён.</div>
+          <div class="form-group mt-3"><label class="form-label">Результат</label><textarea id="aiResult" rows="9" placeholder="Здесь появится результат ИИ…"></textarea></div>
+          <div class="btn-row"><button class="btn btn-success" id="aiCopyBtn">Скопировать результат</button><button class="btn btn-secondary" id="aiToEditorBtn">Открыть в редакторе</button></div>
+          <p class="v2-note mt-3">Не вставляй API-ключ в этот сайт: он опубликован на GitHub Pages и доступен посетителям. Адрес серверного посредника задаётся в настройках.</p>
+        </div>
+      </div>
+      <div id="page-settings" class="card hidden">
+        <div class="card-header"><div class="card-title">Настройки Dragnirs Generator</div></div>
+        <div class="card-body">
+          <div class="v2-panel"><h3>Оформление</h3><div class="form-group"><label class="form-label">Тема сайта</label><select id="themeSelect"><option value="teal">Бирюзовая</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div></div>
+          <div class="v2-panel"><h3>Подключение ИИ</h3><div class="form-group"><label class="form-label">URL защищённого API-посредника</label><input id="aiEndpoint" type="url" placeholder="https://your-server.example/api/generate"></div><p class="v2-note">Сюда указывается адрес собственного backend-сервера. API-ключ хранится только на сервере, не в браузере.</p><button class="btn btn-secondary mt-2" id="saveAiEndpointBtn">Сохранить адрес</button></div>
+          <div class="v2-panel"><h3>Резервная копия</h3><p class="v2-note">Экспортируются роли, история, пользовательские шаблоны и настройки сайта из этого браузера.</p><div class="btn-row mt-2"><button class="btn btn-primary" id="exportDataBtn">Экспортировать данные</button><button class="btn btn-secondary" id="importDataBtn">Импортировать данные</button><input id="importDataFile" type="file" accept="application/json" class="hidden"></div></div>
+          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.0.2</b></p><p class="v2-note">Обновлённый интерфейс, редактор Discord, пользовательские шаблоны, архив с поиском, настройки и модуль подключения ИИ. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Скопировано!</div>
+
+  <script>
+    // ========== DATA ==========
+    const templates = [
+      {
+        id: "term_and_open_apps",
+        name: "Отстоял срок → открыты заявки",
+        desc: "Человек отстоял срок, но не передал пост. Открываем заявления",
+        fields: [
+          { key: "greeting", label: "Приветствие", default: "Уважаемые игроки, приветствую вас!" },
+          { key: "person", label: "Тег / ник человека (кто отстоял)", default: "@ФСБ | Arsen_Hamzoyan | 8" },
+          { key: "old_role", label: "Его старая роль/пост", default: "" },
+          { key: "wish", label: "Пожелание старому", default: "Желаем успехов в дальнейшем." },
+          { key: "open_text", label: "Текст про открытие заявок", default: "Открыты заявления на пост" },
+          { key: "new_role", label: "Роль / пост, на который открыты заявки", default: "" },
+          { key: "link_text", label: "Название канала / текста ссылки", default: "Заявления на пост лидера МЗ-Ю" },
+          { key: "link_url", label: "Ссылка на заявки (URL)", default: "" },
+          { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "" }
+        ],
+        template: `{greeting}
+
+{person} успешно отстоял срок на посту {old_role}. {wish}
+
+{open_text} {new_role}.
+Заявления можно подать по ссылке ниже:
+
+> {link_text}
+{link_url}
+
+{freeze}`
+      },
+      {
+        id: "term_and_transfer",
+        name: "Отстоял срок + передал пост",
+        desc: "Человек отстоял срок и передал пост новому лидеру",
+        fields: [
+          { key: "greeting", label: "Приветствие", default: "Доброго времени суток, уважаемые граждане!" },
+          { key: "old_person", label: "Тег / ник кто отстоял и передал", default: "@СМИ | Орех | Dimchik_Vpotoke" },
+          { key: "old_role", label: "Его старая роль (опционально)", default: "" },
+          { key: "new_role", label: "Название / роль нового поста", default: "" },
+          { key: "new_person", label: "Тег / ник нового лидера", default: "@NS | Ivan_Willson | X" },
+          { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "" }
+        ],
+        template: `{greeting}
+
+• {old_person} успешно отстоял свой срок и переводится на пост администратора!
+Благодарим за вклад и работу
+
+Новым {new_role} по передаче и пройденной переаттестации становится — {new_person} !
+
+Желаем ему успешного срока лидера.
+Поздравим его в общем чате!
+
+{freeze}`
+      },
+      {
+        id: "new_leader_obzvon",
+        name: "Назначение после обзвона",
+        desc: "По итогам обзвона назначен новый лидер",
+        fields: [
+          { key: "greeting", label: "Приветствие", default: "Приветствую, Уважаемые граждане!" },
+          { key: "role", label: "Роль / пост", default: "" },
+          { key: "person", label: "Тег / ник нового лидера", default: "@29 | Santiago Dare" },
+          { key: "wish", label: "Пожелание", default: "Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!" },
+          { key: "freeze", label: "Заморозка", default: "Фракция заморожена на 24 часа" }
+        ],
+        template: `{greeting}
+
+По итогам обзвона новый {role} назначен {person}
+
+{wish}
+
+{freeze}`
+      },
+      {
+        id: "term_only",
+        name: "Просто отстоял срок",
+        desc: "Только информация, что человек отстоял срок (без заявок и передачи)",
+        fields: [
+          { key: "greeting", label: "Приветствие", default: "Уважаемые игроки, приветствую вас!" },
+          { key: "person", label: "Тег / ник человека", default: "@ФСБ | Arsen_Hamzoyan | 8" },
+          { key: "action", label: "Что сделал", default: "успешно отстоял первый срок и переведен на второй." },
+          { key: "wish", label: "Пожелание", default: "Желаем успехов на новом сроке!" },
+          { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "Фракция заморожена на 24 часа." }
+        ],
+        template: `{greeting}
+
+{person} {action}
+
+{wish}
+
+{freeze}`
+      },
+      {
+        id: "open_apps_only",
+        name: "Только открытие заявок",
+        desc: "Короткое сообщение только про открытие заявлений",
+        fields: [
+          { key: "role", label: "Роль / пост", default: "" },
+          { key: "link_text", label: "Название канала / текста ссылки", default: "Заявления на пост лидера МЗ-Ю" },
+          { key: "link_url", label: "Ссылка на заявки (URL)", default: "" }
+        ],
+        template: `Открыты заявления на пост {role}.
+Заявления можно подать по ссылке ниже:
+
+> {link_text}
+{link_url}`
+      },
+      {
+        id: "removal",
+        name: "Снятие с поста",
+        desc: "Человек снят с поста + открытие заявок",
+        fields: [
+          { key: "person", label: "Тег / ник человека", default: "@Matvey_Owner" },
+          { key: "role", label: "Роль / пост, с которого снят", default: "" },
+          { key: "reason", label: "Причина снятия", default: "по собственному желанию" },
+          { key: "chsl", label: "ЧСЛ (на сколько)", default: "1 месяц" },
+          { key: "open_text", label: "Текст про открытие заявок", default: "Открыты заявления на пост лидера" },
+          { key: "link_text", label: "Название канала / текста ссылки", default: "Заявления на пост лидера МВД-Ю" },
+          { key: "link_url", label: "Ссылка на заявки (URL)", default: "" }
+        ],
+        template: `{person} снят с поста {role} {reason}. ЧСЛ {chsl}
+
+{open_text} {role}.
+Заявление можно подать по ссылке ниже:
+
+> {link_text}
+{link_url}`
+      },
+      {
+        id: "freeze_only",
+        name: "Только заморозка",
+        desc: "Короткое сообщение о заморозке фракции",
+        fields: [
+          { key: "faction", label: "Текст заморозки", default: "Фракция заморожена на 24 часа" }
+        ],
+        template: `{faction}`
+      },
+      {
+        id: "custom_quick",
+        name: "Свободный текст",
+        desc: "Просто напиши всё сам + добавь теги",
+        fields: [
+          { key: "text", label: "Текст сообщения", default: "" }
+        ],
+        template: `{text}`
+      }
+    ];
+
+    // ===== User-provided leadership announcement templates =====
+    const userAnnouncementTemplates = [
+      {
+        id: 'leadership_second_term_citizen',
+        name: 'Перевод на второй срок',
+        desc: 'Лидер отстоял первый срок, переводится на второй; отдельный тег гражданина в конце',
+        fields: [
+          {key:'greeting',label:'Приветствие',default:'Уважаемые игроки, приветствую вас!'},
+          {key:'leader_role',label:'Роль лидера',default:'<@&1177673463197077515>'},
+          {key:'leader_tag',label:'Тег человека в Discord',default:'<@563929601135476739>'},
+          {key:'wish',label:'Пожелание',default:'Желаем успехов на новом сроке!'},
+          {key:'freeze',label:'Текст заморозки',default:'Фракция заморожена на 24 часа.'},
+          {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
+        ],
+        template: `***{greeting} ***\n**{leader_role} успешно отстоял первый срок и переведен на второй.**\n\n{wish}\n\n`+'`{freeze}`'+`\n||{citizen_role}||`
+      },
+      {
+        id: 'leadership_term_completed_open_apps',
+        name: 'Отстоял срок · открытие заявлений',
+        desc: 'Лидер завершил срок, открываются заявления на его пост',
+        fields: [
+          {key:'leader_tag',label:'Тег человека в Discord',default:'<@1563131890016329740>'},
+          {key:'role',label:'Роль / пост',default:'<@&1177673468532244490>'},
+          {key:'link',label:'Ссылка на заявления',default:'https://discord.com/channels/1177672132914847775/1577752093849166026'},
+          {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
+        ],
+        template: `*** {leader_tag} успешно отстоял срок на посту {role} . Желаем успехов в дальнейшем.***\n\n***Открыты заявления на пост {role} . Заявления можно подать по ссылке ниже:***\n> {link}\n\n|| {citizen_role} ||`
+      },
+      {
+        id: 'leadership_removal_voluntary',
+        name: 'Снят с поста',
+        desc: 'Снятие по собственному желанию с указанием ЧСЛ и ссылки на заявления',
+        fields: [
+          {key:'leader_tag',label:'Тег человека в Discord',default:'<@1420828426474098689>'},
+          {key:'role',label:'Роль / пост',default:'<@&1177673465885622353>'},
+          {key:'reason',label:'Причина снятия',default:'по собственному желанию'},
+          {key:'chsl',label:'Срок ЧСЛ',default:'1 месяц'},
+          {key:'link',label:'Ссылка на заявления',default:'https://discord.com/channels/1177672132914847775/1576293228301254967'},
+          {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
+        ],
+        template: `*** {leader_tag} снят с поста {role} по причине {reason}. \`\`ЧСЛ {chsl} \`\`***\n\n> Открыты заявления на пост лидера {role} . Заявление можно подать по ссылке ниже:\n> {link}\n\n||{citizen_role}||`
+      },
+      {
+        id: 'leadership_term_transfer_admin',
+        name: 'Передача срока + перевод на админку',
+        desc: 'Лидер переводится на администратора, новый лидер назначается по передаче',
+        fields: [
+          {key:'old_role',label:'Роль старого лидера',default:'<@&1177673470176411720>'},
+          {key:'old_leader',label:'Тег старого лидера',default:'<@1342217028957896880>'},
+          {key:'new_role',label:'Роль нового лидера',default:'<@&1177673470176411720>'},
+          {key:'new_leader',label:'Тег нового лидера',default:'<@1550551302361190480>'},
+          {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
+        ],
+        template: `**Доброго времени суток, уважаемые граждане! **\n\n* {old_role}  {old_leader} успешно отстоял свой срок и переводится на пост администратора!\n**Благодарим за вклад и работу**\n\n*Новым {new_role} по передаче и пройденной переаттестации становится - {new_leader} !*\n\n*Желаем ему успешного срока лидера. Поздравим его в общем чате!*\n\n{citizen_role}`
+      },
+      {
+        id: 'leadership_appointment_single',
+        name: 'Назначение лидера',
+        desc: 'Назначение одного лидера по итогам обзвона',
+        fields: [
+          {key:'role',label:'Роль / пост',default:'<@&1177673467148124160>'},
+          {key:'leader',label:'Тег нового лидера',default:'<@1405460157655154822>'},
+          {key:'wish',label:'Пожелание',default:'Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!'},
+          {key:'freeze',label:'Текст заморозки',default:'Фракция заморожена на 24 часа'},
+          {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
+        ],
+        template: `***Приветствую, Уважаемые граждане! ***\n\n**По итогам обзвона новый {role} назначен {leader} **\n***{wish} ***\n\n\`{freeze}\`\n||{citizen_role} ||`
+      },
+      {
+        id: 'leadership_removal_and_transfer',
+        name: 'Снятие и передача',
+        desc: 'Одновременно назначаются новые лидеры на две роли после обзвона',
+        fields: [
+          {key:'role_one',label:'Первая роль',default:'<@&1177673468532244490>'},
+          {key:'leader_one',label:'Первый новый лидер',default:'<@1563131890016329740>'},
+          {key:'role_two',label:'Вторая роль',default:'<@&1177673469157199965>'},
+          {key:'leader_two',label:'Второй новый лидер',default:'<@784517446517260298>'},
+          {key:'wish',label:'Пожелание',default:'Желаем им успешного срока лидера. Вы можете поздравить их в общем чате!'},
+          {key:'freeze',label:'Текст заморозки',default:'Фракции заморожены на 24 часа'},
+          {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
+        ],
+        template: `***Приветствую, Уважаемые граждане! ***\n\n**По итогам обзвона новый {role_one} назначен {leader_one} , а так же новый {role_two} назначен {leader_two} **\n***{wish} ***\n\n\`{freeze}\`\n||{citizen_role} ||`
+      }
+    ];
+    templates.push(...userAnnouncementTemplates);
+
+    // ===== OPG templates: four organizations, four announcement types each =====
+    const OPG_CITIZEN_ROLE = '<@&1177673490053214208>';
+    const opgDefinitions = [
+      { name: 'Курганская ОПГ', slug: 'kurgan', links: { removal: 'https://discord.com/channels/1177672132914847775/1568339667487694888' } },
+      { name: 'Кавказская ОПГ', slug: 'kavkaz', links: { violation: 'https://discord.com/channels/1177672132914847775/1573415570206888136' } },
+      { name: 'Ореховская ОПГ', slug: 'orehov', links: {} },
+      { name: 'Тамбовская ОПГ', slug: 'tambov', links: {} }
+    ];
+    function makeOpgTemplate(opg, kind) {
+      const common = [
+        { key: 'leader', label: 'Упоминание лидера (Discord)', default: '<@ID_ЛИДЕРА>' },
+        { key: 'nickname', label: 'Игровой ник лидера', default: 'Имя_Фамилия' }
+      ];
+      const linkFields = [
+        { key: 'link_url', label: 'Ссылка на заявления (URL)', default: opg.links[kind] || '' }
+      ];
+      const base = `Приветствую, уважаемые игроки 29-сервера.`;
+      const endings = `\n\n${OPG_CITIZEN_ROLE}`;
+      const configs = {
+        appointment: {
+          label: 'Назначение лидера', desc: 'Назначение по результатам обзвона',
+          fields: common,
+          template: `**${base}**\n\nПо результатам обзвона на пост лидера ${opg.name} становится {leader} | {nickname}.\n\nОрганизация берет мороз на 24 часа.\n\nПоздравим лидера и пожелаем успешного срока!${endings}`
+        },
+        removal: {
+          label: 'Снятие лидера · 3/3', desc: 'Снятие по причине 3/3 и открытие заявлений',
+          fields: [...common, { key: 'chsl', label: 'Срок ЧСЛ', default: '1 месяц' }, ...linkFields],
+          template: `**${base}**\n\nЛидер ${opg.name} {leader} снят по причине 3/3 + ЧСЛ {chsl} | {nickname}.\n\nОрганизация заморожена до назначения нового лидера.\n\nЗаявления на пост лидера ${opg.name} можно подать по ссылке ниже:\n\n{link_url}${endings}`
+        },
+        violation: {
+          label: 'Снятие · нарушение правил', desc: 'Снятие за нарушение правил ОПГ',
+          fields: [...common, { key: 'rule', label: 'Пункт правил / причина', default: 'нарушение пункта правил 1.5 ОПГ' }, { key: 'chsl', label: 'Срок ЧСЛ', default: '1 месяц' }, ...linkFields],
+          template: `**${base}**\n\nЛидер ${opg.name} {leader} снят по причине {rule} + ЧСЛ {chsl} | {nickname}.\n\nОрганизация заморожена до назначения нового лидера.\n\nЗаявления на пост лидера ${opg.name} можно подать по ссылке ниже:\n\n{link_url}${endings}`
+        },
+        second: {
+          label: 'Второй срок', desc: 'Лидер успешно отстоял первый срок и берёт второй',
+          fields: common,
+          template: `**${base}**\n\nЛидер ${opg.name} {leader} успешно отстоял свой первый срок и берет второй!\n\nОрганизация берет мороз на 24 часа.\n\nПоздравим лидера и пожелаем успешного срока!${endings}`
+        }
+      };
+      const c = configs[kind];
+      return { id: `opg_${opg.slug}_${kind}`, name: `ОПГ · ${opg.name} · ${c.label}`, desc: c.desc, fields: c.fields, template: c.template };
+    }
+    opgDefinitions.forEach(opg => ['appointment', 'removal', 'violation', 'second'].forEach(kind => templates.push(makeOpgTemplate(opg, kind))));
+
+    // Default roles with real Discord IDs
+    const defaultRoles = [
+      { text: "Лидер ФСБ", id: "1177673463197077515", color: "#5865F2" },
+      { text: "Право", id: "1177673462182060144", color: "#57F287" },
+      { text: "МВД-А", id: "1177673464736399481", color: "#3b82f6" },
+      { text: "МВД-Ю", id: "1177673465885622353", color: "#3b82f6" },
+      { text: "МЗ-А", id: "1177673468532244490", color: "#ed4245" },
+      { text: "МЗ-Ю", id: "1177673469157199965", color: "#ed4245" },
+      { text: "СМИ", id: "1177673470176411720", color: "#f97316" }
+    ];
+
+    // State
+    let currentTemplate = null;
+    let savedMentions = JSON.parse(localStorage.getItem("gos_mentions") || "null");
+    if (!savedMentions || !Array.isArray(savedMentions)) {
+      savedMentions = [...defaultRoles];
+    } else {
+      // Merge defaults if missing (by ID)
+      defaultRoles.forEach(def => {
+        const exists = savedMentions.some(m => m.id === def.id);
+        if (!exists) savedMentions.push(def);
+      });
+    }
+    localStorage.setItem("gos_mentions", JSON.stringify(savedMentions));
+    let history = JSON.parse(localStorage.getItem("gos_history") || "[]");
+    let selectedColor = "#5865F2";
+
+    // ========== UI HELPERS ==========
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function showPage(id) {
+      document.querySelectorAll("[id^=page-]").forEach(el => el.classList.add("hidden"));
+      document.getElementById("page-" + id).classList.remove("hidden");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      const nav = document.querySelector(`.nav-item[data-page="${id}"]`);
+      if (nav) nav.classList.add("active");
+      closeSidebar();
+    }
+
+    function openSidebar() {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("overlay").classList.add("show");
+    }
+
+    function closeSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+    }
+
+    // ========== TEMPLATES ==========
+    function renderTemplates() {
+      const grid = document.getElementById("templateGrid");
+      grid.innerHTML = templates.map(t => `
+        <div class="template-card" data-id="${t.id}">
+          <h4>${t.name}</h4>
+          <p>${t.desc}</p>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll(".template-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const id = card.dataset.id;
+          currentTemplate = templates.find(t => t.id === id);
+          openGenerator(currentTemplate);
+        });
+      });
+    }
+
+    function getMentionValue(m) {
+      // If role has Discord ID — return real mention, otherwise just text
+      if (m.id) return `<@&${m.id}>`;
+      return m.text.startsWith("@") ? m.text : `@${m.text}`;
+    }
+
+    function openGenerator(tpl) {
+      document.getElementById("genTitle").textContent = tpl.name;
+      const container = document.getElementById("formFields");
+      container.innerHTML = "";
+
+      tpl.fields.forEach(f => {
+        const div = document.createElement("div");
+        div.className = "form-group";
+
+        const isMentionField = f.key.includes("mention") || f.key.includes("role");
+
+        let inputHtml = "";
+        if (isMentionField) {
+          inputHtml = `
+            <div class="role-select-wrap" id="wrap_${f.key}">
+              <div class="role-select-trigger" id="trigger_${f.key}">
+                <span class="role-select-value" id="value_${f.key}">Нажми, чтобы выбрать роль...</span>
+                <span class="role-select-arrow">▾</span>
+              </div>
+              <div class="role-select-dropdown hidden" id="dropdown_${f.key}">
+                ${savedMentions.map((m, i) => `
+                  <div class="role-select-option" data-field="${f.key}" data-index="${i}">
+                    <span class="role-dot" style="background:${m.color}"></span>
+                    <span class="role-name">${escapeHtml(m.text)}</span>
+                    ${m.id ? '<span class="role-id-badge">ID</span>' : ''}
+                  </div>
+                `).join("")}
+                <div class="role-select-option role-select-manual" data-field="${f.key}">
+                  <span class="role-dot" style="background:#64748b"></span>
+                  <span class="role-name">✏️ Ввести вручную...</span>
+                </div>
+              </div>
+              <input type="text" id="field_${f.key}" value="${escapeHtml(f.default)}" class="role-hidden-input" />
+            </div>
+          `;
+        } else if (f.key === "text") {
+          inputHtml = `<textarea id="field_${f.key}" rows="5" placeholder="${f.label}">${escapeHtml(f.default)}</textarea>`;
+        } else {
+          inputHtml = `<input type="text" id="field_${f.key}" value="${escapeHtml(f.default)}" />`;
+        }
+
+        div.innerHTML = `
+          <div class="form-label">${f.label}</div>
+          ${inputHtml}
+        `;
+        container.appendChild(div);
+      });
+
+      // Bind dropdown events
+      container.querySelectorAll(".role-select-trigger").forEach(trigger => {
+        trigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const field = trigger.id.replace("trigger_", "");
+          const dropdown = document.getElementById(`dropdown_${field}`);
+          // Close others
+          document.querySelectorAll(".role-select-dropdown").forEach(d => {
+            if (d !== dropdown) d.classList.add("hidden");
+          });
+          dropdown.classList.toggle("hidden");
+        });
+      });
+
+      container.querySelectorAll(".role-select-option").forEach(opt => {
+        opt.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const field = opt.dataset.field;
+          const input = document.getElementById(`field_${field}`);
+          const valueEl = document.getElementById(`value_${field}`);
+          const dropdown = document.getElementById(`dropdown_${field}`);
+
+          if (opt.classList.contains("role-select-manual")) {
+            // Switch to manual input
+            dropdown.classList.add("hidden");
+            input.classList.remove("role-hidden-input");
+            input.style.display = "block";
+            input.focus();
+            valueEl.parentElement.style.display = "none";
+            return;
+          }
+
+          const m = savedMentions[+opt.dataset.index];
+          const val = getMentionValue(m);
+          input.value = val;
+          valueEl.innerHTML = `<span class="role-dot" style="background:${m.color};width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:6px;"></span>${escapeHtml(m.text)}`;
+          dropdown.classList.add("hidden");
+        });
+      });
+
+      // Close dropdowns on outside click
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".role-select-dropdown").forEach(d => d.classList.add("hidden"));
+      });
+
+      document.getElementById("extraText").value = "";
+      document.getElementById("previewSection").style.display = "none";
+      showPage("generator");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ========== GENERATE ==========
+    function generate() {
+      if (!currentTemplate) return;
+
+      // ===== Валидация =====
+      // Какие поля считаем важными (нельзя оставлять пустыми)
+      const requiredKeys = ["person", "old_person", "new_person", "role", "old_role", "new_role", "leader"];
+      const errors = [];
+
+      // Сбрасываем старую подсветку ошибок
+      document.querySelectorAll(".field-error").forEach(el => el.classList.remove("field-error"));
+      document.querySelectorAll(".error-msg").forEach(el => el.remove());
+
+      currentTemplate.fields.forEach(f => {
+        const input = document.getElementById(`field_${f.key}`);
+        if (!input) return;
+
+        const val = (input.value || "").trim();
+        const isRequired = requiredKeys.includes(f.key);
+
+        // Для ролей проверяем и скрытое поле, и видимый триггер
+        if (isRequired && !val) {
+          errors.push(f.label);
+
+          // Подсветка
+          const wrap = document.getElementById(`wrap_${f.key}`);
+          if (wrap) {
+            const trigger = wrap.querySelector(".role-select-trigger");
+            if (trigger) trigger.classList.add("field-error");
+          } else {
+            input.classList.add("field-error");
+          }
+
+          // Сообщение под полем
+          const msg = document.createElement("div");
+          msg.className = "error-msg";
+          msg.textContent = "Обязательное поле";
+          input.parentElement.appendChild(msg);
+        }
+      });
+
+      if (errors.length > 0) {
+        showToast("Заполни обязательные поля");
+        // Скролл к первой ошибке
+        const firstError = document.querySelector(".field-error");
+        if (firstError) firstError.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      // ===== Генерация =====
+      let text = currentTemplate.template;
+      currentTemplate.fields.forEach(f => {
+        const val = document.getElementById(`field_${f.key}`)?.value || "";
+        text = text.replaceAll(`{${f.key}}`, val);
+      });
+
+      const extra = document.getElementById("extraText").value.trim();
+      if (extra) text += "\n\n" + extra;
+
+      // Убираем лишние пустые строки
+      text = text.replace(/\n{3,}/g, "\n\n").trim();
+
+      // Превью
+      let preview = escapeHtml(text);
+      preview = preview.replace(/&lt;@&amp;(\d+)&gt;/g, '<span class="discord-mention">&lt;@&amp;$1&gt;</span>');
+      preview = preview.replace(/(@[^\s\n<&]+(?:\s*\|\s*[^\s\n<&]+)*)/g, '<span class="discord-mention">$1</span>');
+
+      document.getElementById("previewBox").innerHTML = preview.replace(/\n/g, "<br>");
+      document.getElementById("previewSection").style.display = "block";
+      document.getElementById("previewBox").dataset.raw = text;
+
+      document.getElementById("previewSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function copyToClipboard() {
+      const raw = document.getElementById("previewBox").dataset.raw;
+      if (!raw) return;
+      navigator.clipboard.writeText(raw).then(() => {
+        showToast("Скопировано в буфер!");
+      }).catch(() => {
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = raw;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Скопировано!");
+      });
+    }
+
+    function saveToHistory() {
+      const raw = document.getElementById("previewBox").dataset.raw;
+      if (!raw) return;
+      history.unshift({
+        text: raw,
+        date: new Date().toLocaleString("ru-RU"),
+        template: currentTemplate?.name || "Свой"
+      });
+      if (history.length > 30) history = history.slice(0, 30);
+      localStorage.setItem("gos_history", JSON.stringify(history));
+      showToast("Сохранено в историю");
+      renderHistory();
+    }
+
+    // ========== MENTIONS ==========
+    function renderMentions() {
+      const box = document.getElementById("savedMentions");
+      if (!savedMentions.length) {
+        box.innerHTML = `<p class="text-muted">Пока нет сохранённых ролей. Добавь выше.</p>`;
+        return;
+      }
+      box.innerHTML = savedMentions.map((m, i) => `
+        <span class="mention-chip" style="background:${m.color}" title="${m.id ? 'ID: ' + m.id : 'Без ID (просто текст)'}">
+          ${escapeHtml(m.text)}
+          ${m.id ? '<small style="opacity:0.7;margin-left:4px;">✓</small>' : ''}
+          <span class="remove" data-i="${i}">×</span>
+        </span>
+      `).join("");
+
+      box.querySelectorAll(".mention-chip").forEach(chip => {
+        chip.addEventListener("click", (e) => {
+          if (e.target.classList.contains("remove")) return;
+          const idx = +chip.querySelector(".remove").dataset.i;
+          const m = savedMentions[idx];
+          const val = getMentionValue(m);
+          navigator.clipboard.writeText(val).then(() => {
+            showToast(m.id ? "Скопирован пинг роли" : "Скопирован текст");
+          });
+        });
+      });
+
+      box.querySelectorAll(".remove").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          savedMentions.splice(+btn.dataset.i, 1);
+          localStorage.setItem("gos_mentions", JSON.stringify(savedMentions));
+          renderMentions();
+        });
+      });
+    }
+
+    function addMention() {
+      const text = document.getElementById("newMentionText").value.trim();
+      const id = document.getElementById("newMentionId").value.trim();
+      if (!text) {
+        showToast("Введи название роли");
+        return;
+      }
+      const item = { text, color: selectedColor };
+      if (id) item.id = id;
+      savedMentions.push(item);
+      localStorage.setItem("gos_mentions", JSON.stringify(savedMentions));
+      document.getElementById("newMentionText").value = "";
+      document.getElementById("newMentionId").value = "";
+      renderMentions();
+      showToast(id ? "Роль с ID добавлена" : "Добавлено (без ID)");
+    }
+
+    // ========== HISTORY ==========
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      if (!history.length) {
+        list.innerHTML = `<p class="text-muted">Пока пусто. Сгенерированные сообщения будут здесь.</p>`;
+        return;
+      }
+      list.innerHTML = history.map((h, i) => `
+        <div class="history-item" data-i="${i}">
+          <div class="meta">${h.date} · ${h.template}</div>
+          <div class="text">${escapeHtml(h.text)}</div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".history-item").forEach(item => {
+        item.addEventListener("click", () => {
+          const h = history[+item.dataset.i];
+          document.getElementById("previewBox").dataset.raw = h.text;
+          let preview = escapeHtml(h.text);
+          preview = preview.replace(/(@[^\s\n]+(?:\s*\|\s*[^\s\n]+)*)/g, '<span class="discord-mention">$1</span>');
+          document.getElementById("previewBox").innerHTML = preview.replace(/\n/g, "<br>");
+          // Show a temporary generator-like view? Just copy for now
+          navigator.clipboard.writeText(h.text).then(() => showToast("Скопировано из истории"));
+        });
+      });
+    }
+
+    // ========== CUSTOM ==========
+    function useCustom() {
+      const name = document.getElementById("customName").value.trim() || "Свой формат";
+      const tplText = document.getElementById("customTemplate").value;
+      const ph = document.getElementById("customPlaceholders").value
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (!tplText.trim()) {
+        showToast("Напиши шаблон");
+        return;
+      }
+
+      // Build fields from placeholders
+      const fields = ph.length
+        ? ph.map(p => ({ key: p, label: p, default: "" }))
+        : [{ key: "text", label: "Текст", default: "" }];
+
+      // If no placeholders detected in text, treat whole as free
+      const usedPlaceholders = [...tplText.matchAll(/\{([^}]+)\}/g)].map(m => m[1]);
+      const finalFields = usedPlaceholders.length
+        ? [...new Set(usedPlaceholders)].map(p => ({ key: p, label: p.charAt(0).toUpperCase() + p.slice(1), default: "" }))
+        : [{ key: "text", label: "Текст сообщения", default: tplText }];
+
+      currentTemplate = {
+        id: "user_custom",
+        name,
+        fields: finalFields,
+        template: usedPlaceholders.length ? tplText : "{text}"
+      };
+
+      openGenerator(currentTemplate);
+    }
+
+    // ========== EVENTS ==========
+    document.getElementById("menuBtn").addEventListener("click", openSidebar);
+    document.getElementById("overlay").addEventListener("click", closeSidebar);
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.addEventListener("click", () => {
+        const page = item.dataset.page;
+        if (page === "templates") {
+          showPage("templates");
+        } else if (page === "custom") {
+          showPage("custom");
+        } else if (page === "mentions") {
+          showPage("mentions");
+          renderMentions();
+        } else if (page === "history") {
+          showPage("history");
+          renderHistory();
+        }
+      });
+    });
+
+    document.getElementById("backToTemplates").addEventListener("click", () => showPage("templates"));
+    document.getElementById("generateBtn").addEventListener("click", generate);
+    document.getElementById("copyBtn").addEventListener("click", copyToClipboard);
+    document.getElementById("saveHistoryBtn").addEventListener("click", saveToHistory);
+    document.getElementById("addMentionBtn").addEventListener("click", addMention);
+    document.getElementById("useCustomBtn").addEventListener("click", useCustom);
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      if (confirm("Очистить всю историю?")) {
+        history = [];
+        localStorage.setItem("gos_history", "[]");
+        renderHistory();
+        showToast("История очищена");
+      }
+    });
+
+    // Color picker
+    document.querySelectorAll(".color-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedColor = btn.dataset.color;
+      });
+    });
+
+    // Init
+    renderTemplates();
+    renderMentions();
+
+
+    // ===== Dragnirs Generator 2.0.1 =====
+    const V2_KEYS = { templates: 'dragnirs_v2_templates', theme: 'dragnirs_v2_theme', endpoint: 'dragnirs_v2_ai_endpoint' };
+    let userTemplates = JSON.parse(localStorage.getItem(V2_KEYS.templates) || '[]');
+    const safeText = value => String(value ?? '');
+    function saveUserTemplates(){ localStorage.setItem(V2_KEYS.templates, JSON.stringify(userTemplates)); }
+    function showV2Page(id){ showPage(id); if(id==='history') renderHistory(); if(id==='templates') renderTemplates(); if(id==='custom') renderSavedTemplates(); }
+    document.querySelectorAll('.nav-item[data-page="editor"],.nav-item[data-page="ai"],.nav-item[data-page="settings"]').forEach(item=>item.addEventListener('click',()=>showV2Page(item.dataset.page)));
+
+    // Extend template catalog while keeping every original built-in template intact.
+    userTemplates.forEach(t=>{ if(t && t.id && t.fields && t.template && !templates.some(x=>x.id===t.id)) templates.push(t); });
+    const originalRenderTemplates = renderTemplates;
+    renderTemplates = function(){
+      originalRenderTemplates();
+      const q=(document.getElementById('templateSearch')?.value||'').trim().toLowerCase();
+      const category=document.getElementById('templateCategory')?.value||'all';
+      document.querySelectorAll('.template-card').forEach(card=>{
+        const isOpg=card.dataset.id.startsWith('opg_');
+        const categoryMatch=category==='all'||(category==='opg'&&isOpg)||(category==='regular'&&!isOpg);
+        card.style.display=categoryMatch&&card.textContent.toLowerCase().includes(q)?'':'none';
+      });
+    };
+    document.getElementById('templateSearch')?.addEventListener('input',renderTemplates);
+    document.getElementById('templateCategory')?.addEventListener('change',renderTemplates);
+    renderTemplates();
+
+    function renderSavedTemplates(){
+      const box=document.getElementById('savedTemplateList'); if(!box)return;
+      box.innerHTML='<div class="form-label">Сохранённые шаблоны</div>'+(userTemplates.length?userTemplates.map((t,i)=>`<div class="v2-item"><b>${escapeHtml(t.name)}</b><div class="v2-item-actions"><button data-use-template="${i}">Использовать</button><button data-delete-template="${i}">Удалить</button></div></div>`).join(''):'<p class="text-muted">Пока нет собственных шаблонов.</p>');
+      box.querySelectorAll('[data-use-template]').forEach(b=>b.addEventListener('click',()=>{currentTemplate=userTemplates[+b.dataset.useTemplate];openGenerator(currentTemplate);}));
+      box.querySelectorAll('[data-delete-template]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.deleteTemplate; if(confirm('Удалить этот шаблон?')){const removed=userTemplates.splice(i,1)[0];saveUserTemplates();const ti=templates.findIndex(t=>t.id===removed.id);if(ti>=0)templates.splice(ti,1);renderSavedTemplates();renderTemplates();}}));
+    }
+    document.getElementById('saveCustomTemplateBtn')?.addEventListener('click',()=>{
+      const name=document.getElementById('customName').value.trim()||'Мой шаблон';
+      const tpl=document.getElementById('customTemplate').value;
+      if(!tpl.trim()){showToast('Сначала напиши шаблон');return;}
+      const keys=[...new Set([...tpl.matchAll(/\{([^}]+)\}/g)].map(m=>m[1]))];
+      const fields=keys.length?keys.map(key=>({key,label:key,default:''})):[{key:'text',label:'Текст сообщения',default:tpl}];
+      const item={id:'user_'+Date.now(),name,desc:'Пользовательский шаблон',fields,template:keys.length?tpl:'{text}'};
+      userTemplates.push(item);templates.push(item);saveUserTemplates();renderSavedTemplates();showToast('Шаблон сохранён');
+    });
+
+    // Archive search: filter the existing history list without changing stored entries.
+    document.getElementById('historySearch')?.addEventListener('input',()=>{
+      const q=document.getElementById('historySearch').value.toLowerCase();
+      document.querySelectorAll('#historyList .history-item').forEach(el=>{el.style.display=el.textContent.toLowerCase().includes(q)?'':'none';});
+    });
+
+    // Discord text editor
+    const editor=document.getElementById('editorText');
+    document.querySelectorAll('[data-wrap],[data-prefix]').forEach(btn=>btn.addEventListener('click',()=>{
+      const start=editor.selectionStart,end=editor.selectionEnd,selected=editor.value.slice(start,end);
+      if(btn.dataset.wrap){const mark=btn.dataset.wrap;editor.setRangeText(mark+(selected||'текст')+mark,start,end,'select');}
+      else {const prefix=btn.dataset.prefix;editor.setRangeText(prefix+selected,start,end,'select');}
+      editor.focus();
+    }));
+    function renderEditorPreview(){document.getElementById('editorPreview').textContent=editor.value||'Предпросмотр появится здесь.';}
+    document.getElementById('editorPreviewBtn')?.addEventListener('click',renderEditorPreview);
+    document.getElementById('editorCopyBtn')?.addEventListener('click',()=>navigator.clipboard.writeText(editor.value).then(()=>showToast('Сообщение скопировано')).catch(()=>showToast('Не удалось скопировать')));
+    document.getElementById('editorSaveBtn')?.addEventListener('click',()=>{if(!editor.value.trim()){showToast('Сначала напиши сообщение');return;}history.unshift({date:new Date().toLocaleString('ru-RU'),name:'Редактор Discord',text:editor.value});history=history.slice(0,100);localStorage.setItem('gos_history',JSON.stringify(history));showToast('Сохранено в архив');});
+
+    // Theme settings
+    const themeSelect=document.getElementById('themeSelect');
+    function applyTheme(theme){document.body.classList.remove('theme-dark','theme-light');if(theme==='dark')document.body.classList.add('theme-dark');if(theme==='light')document.body.classList.add('theme-light');if(themeSelect)themeSelect.value=theme;localStorage.setItem(V2_KEYS.theme,theme);}
+    applyTheme(localStorage.getItem(V2_KEYS.theme)||'teal');
+    themeSelect?.addEventListener('change',()=>applyTheme(themeSelect.value));
+
+    // AI calls only to a user-configured secure backend; no API secrets are stored in this static site.
+    const endpointInput=document.getElementById('aiEndpoint');
+    endpointInput.value=localStorage.getItem(V2_KEYS.endpoint)||'';
+    document.getElementById('saveAiEndpointBtn')?.addEventListener('click',()=>{const value=endpointInput.value.trim();if(value&&!/^https:\/\//i.test(value)){showToast('Укажи HTTPS-адрес сервера');return;}localStorage.setItem(V2_KEYS.endpoint,value);showToast('Адрес ИИ сохранён');});
+    document.getElementById('runAiBtn')?.addEventListener('click',async()=>{
+      const endpoint=localStorage.getItem(V2_KEYS.endpoint)||'';const prompt=document.getElementById('aiPrompt').value.trim();const status=document.getElementById('aiStatus');
+      if(!endpoint){status.textContent='ИИ не подключён: сначала добавь HTTPS-адрес backend в Настройки.';return;}
+      if(!prompt){status.textContent='Напиши задачу или текст.';return;}
+      const btn=document.getElementById('runAiBtn');btn.disabled=true;btn.textContent='Обработка…';status.textContent='Отправляю запрос на сервер…';
+      try{const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:document.getElementById('aiTask').value,prompt})});if(!response.ok)throw new Error('Сервер ответил: '+response.status);const data=await response.json();const result=data.text||data.output||data.result;if(!result)throw new Error('В ответе сервера нет поля text/output/result');document.getElementById('aiResult').value=result;status.textContent='Готово. Ответ получен от ИИ.';}
+      catch(err){status.textContent='Не удалось получить ответ: '+err.message+'. Проверь адрес и настройки backend.';}
+      finally{btn.disabled=false;btn.textContent='Обработать с помощью ИИ';}
+    });
+    document.getElementById('aiCopyBtn')?.addEventListener('click',()=>navigator.clipboard.writeText(document.getElementById('aiResult').value).then(()=>showToast('Результат скопирован')).catch(()=>showToast('Не удалось скопировать')));
+    document.getElementById('aiToEditorBtn')?.addEventListener('click',()=>{editor.value=document.getElementById('aiResult').value;showV2Page('editor');renderEditorPreview();});
+
+    // Backup and restore
+    document.getElementById('exportDataBtn')?.addEventListener('click',()=>{
+      const payload={version:'2.0.2',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
+    });
+    document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataFile').click());
+    document.getElementById('importDataFile')?.addEventListener('change',async e=>{
+      const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=='object')throw new Error('Некорректный файл');
+        if(Array.isArray(data.mentions)){savedMentions=data.mentions;localStorage.setItem('gos_mentions',JSON.stringify(savedMentions));}
+        if(Array.isArray(data.history)){history=data.history;localStorage.setItem('gos_history',JSON.stringify(history));}
+        if(Array.isArray(data.userTemplates)){userTemplates=data.userTemplates;localStorage.setItem(V2_KEYS.templates,JSON.stringify(userTemplates));}
+        if(data.theme)applyTheme(data.theme);renderMentions();renderHistory();renderSavedTemplates();renderTemplates();showToast('Данные восстановлены');
+      }catch(err){showToast('Ошибка импорта: '+err.message);}e.target.value='';
+    });
+    renderSavedTemplates();
+
+  </script>
+</body>
+ </html>
