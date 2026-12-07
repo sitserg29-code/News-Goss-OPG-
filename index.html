@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dragnirs Generator 2.1.4 — Discord GOS</title>
+  <title>Dragnirs Generator 2.1.5 — Discord GOS</title>
   <style>
     :root {
       --cyan: #00d4c8;
@@ -753,7 +753,7 @@
     .field-hint{font-size:11px;color:var(--muted);margin-top:4px}
     @media(max-width:520px){.v2-grid{grid-template-columns:1fr}.v2-tools{flex-direction:column}.v2-tools input,.v2-tools select{width:100%}}
 
-    /* 2.1.4: editor history controls; mobile bottom dock removed */
+    /* 2.1.5: editor history controls; mobile bottom dock removed */
     .editor-history-tools{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
     .editor-history-tools button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:8px 12px;font-weight:600}
 
@@ -764,7 +764,7 @@
     <div class="header-left">
       <button class="menu-btn" id="menuBtn">☰</button>
       <div class="logo">G</div>
-      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.1.4</small></div>
+      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.1.5</small></div>
     </div>
     <div class="header-right">
       <div class="admin-badge">
@@ -979,7 +979,7 @@
           <div class="v2-panel"><h3>Оформление</h3><div class="form-group"><label class="form-label">Тема сайта</label><select id="themeSelect"><option value="teal">Бирюзовая</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div></div>
           <div class="v2-panel"><h3>Подключение ИИ</h3><div class="form-group"><label class="form-label">URL защищённого API-посредника</label><input id="aiEndpoint" type="url" placeholder="https://your-server.example/api/generate"></div><p class="v2-note">Сюда указывается адрес собственного backend-сервера. API-ключ хранится только на сервере, не в браузере.</p><button class="btn btn-secondary mt-2" id="saveAiEndpointBtn">Сохранить адрес</button></div>
           <div class="v2-panel"><h3>Резервная копия</h3><p class="v2-note">Экспортируются роли, история, пользовательские шаблоны, избранное, черновики и настройки сайта из этого браузера.</p><div class="btn-row mt-2"><button class="btn btn-primary" id="exportDataBtn">Экспортировать данные</button><button class="btn btn-secondary" id="importDataBtn">Импортировать данные</button><input id="importDataFile" type="file" accept="application/json" class="hidden"></div></div>
-          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.1.4</b></p><p class="v2-note">Версия 2.1.4: убрана нижняя мобильная панель; поля тэгов и Discord ID принимают произвольный текст; выбор роли подсвечивается её цветом, в том числе в тёмной теме. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
+          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.1.5</b></p><p class="v2-note">Версия 2.1.5: убрана нижняя мобильная панель; поля тэгов и Discord ID принимают произвольный текст; выбор роли подсвечивается её цветом, в том числе в тёмной теме. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
         </div>
       </div>
     </main>
@@ -1183,7 +1183,7 @@
           {key:'new_leader',label:'Тэг / ник нового лидера или Discord ID',default:'',type:'user_id'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
         ],
-        template: `**Доброго времени суток, уважаемые граждане! **\n\n* {old_role}  {old_leader} успешно отстоял свой срок и переводится на пост администратора!\n**Благодарим за вклад и работу**\n\n*Новым {new_role} по передаче и пройденной переаттестации становится - {new_leader} !*\n\n*Желаем ему успешного срока лидера. Поздравим его в общем чате!*\n\n{citizen_role}`
+        template: `**Доброго времени суток, уважаемые граждане! **\n\n* {old_role}  {old_leader} успешно отстоял свой срок и переводится на пост администратора!\n**Благодарим за вклад и работу**\n\n*Новым {new_role} по передаче и пройденной переаттестации становится - {new_leader} !*\n\n*Желаем ему успешного срока лидера. Поздравим его в общем чате!*\n\n||{citizen_role}||`
       },
       {
         id: 'leadership_appointment_single',
@@ -1233,7 +1233,7 @@
         { key: 'link_url', label: 'Ссылка на заявления (URL)', default: opg.links[kind] || '' }
       ];
       const base = `Приветствую, уважаемые игроки 29-сервера.`;
-      const endings = `\n\n${OPG_CITIZEN_ROLE}`;
+      const endings = `\n\n||${OPG_CITIZEN_ROLE}||`;
       const configs = {
         appointment: {
           label: 'Назначение лидера', desc: 'Назначение по результатам обзвона',
@@ -1891,8 +1891,8 @@
 
     // Backup and restore
     document.getElementById('exportDataBtn')?.addEventListener('click',()=>{
-      const payload={version:'2.1.4',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,editorDraft:localStorage.getItem('dragnirs_editor_draft')||'',theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
-      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-2.1.4-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
+      const payload={version:'2.1.5',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,editorDraft:localStorage.getItem('dragnirs_editor_draft')||'',theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-2.1.5-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
     });
     document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataFile').click());
     document.getElementById('importDataFile')?.addEventListener('change',async e=>{
@@ -1909,4 +1909,4 @@
 
   </script>
 </body>
-          </html>
+              </html>
