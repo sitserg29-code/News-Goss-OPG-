@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dragnirs Generator 2.0.2 — Discord GOS</title>
+  <title>Dragnirs Generator 2.0.3 — Discord GOS</title>
   <style>
     :root {
       --cyan: #00d4c8;
@@ -717,7 +717,7 @@
     <div class="header-left">
       <button class="menu-btn" id="menuBtn">☰</button>
       <div class="logo">G</div>
-      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.0.2</small></div>
+      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.0.3</small></div>
     </div>
     <div class="header-right">
       <div class="admin-badge">
@@ -924,7 +924,7 @@
           <div class="v2-panel"><h3>Оформление</h3><div class="form-group"><label class="form-label">Тема сайта</label><select id="themeSelect"><option value="teal">Бирюзовая</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div></div>
           <div class="v2-panel"><h3>Подключение ИИ</h3><div class="form-group"><label class="form-label">URL защищённого API-посредника</label><input id="aiEndpoint" type="url" placeholder="https://your-server.example/api/generate"></div><p class="v2-note">Сюда указывается адрес собственного backend-сервера. API-ключ хранится только на сервере, не в браузере.</p><button class="btn btn-secondary mt-2" id="saveAiEndpointBtn">Сохранить адрес</button></div>
           <div class="v2-panel"><h3>Резервная копия</h3><p class="v2-note">Экспортируются роли, история, пользовательские шаблоны и настройки сайта из этого браузера.</p><div class="btn-row mt-2"><button class="btn btn-primary" id="exportDataBtn">Экспортировать данные</button><button class="btn btn-secondary" id="importDataBtn">Импортировать данные</button><input id="importDataFile" type="file" accept="application/json" class="hidden"></div></div>
-          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.0.2</b></p><p class="v2-note">Обновлённый интерфейс, редактор Discord, пользовательские шаблоны, архив с поиском, настройки и модуль подключения ИИ. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
+          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.0.3</b></p><p class="v2-note">Обновлённый интерфейс, редактор Discord, пользовательские шаблоны, архив с поиском, настройки и модуль подключения ИИ. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
         </div>
       </div>
     </main>
@@ -941,12 +941,11 @@
         desc: "Человек отстоял срок, но не передал пост. Открываем заявления",
         fields: [
           { key: "greeting", label: "Приветствие", default: "Уважаемые игроки, приветствую вас!" },
-          { key: "person", label: "Тег / ник человека (кто отстоял)", default: "@ФСБ | Arsen_Hamzoyan | 8" },
+          { key: "person", label: "ID человека (только цифры)", default: "", type: "user_id" },
           { key: "old_role", label: "Его старая роль/пост", default: "" },
           { key: "wish", label: "Пожелание старому", default: "Желаем успехов в дальнейшем." },
           { key: "open_text", label: "Текст про открытие заявок", default: "Открыты заявления на пост" },
           { key: "new_role", label: "Роль / пост, на который открыты заявки", default: "" },
-          { key: "link_text", label: "Название канала / текста ссылки", default: "Заявления на пост лидера МЗ-Ю" },
           { key: "link_url", label: "Ссылка на заявки (URL)", default: "" },
           { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "" }
         ],
@@ -957,8 +956,7 @@
 {open_text} {new_role}.
 Заявления можно подать по ссылке ниже:
 
-> {link_text}
-{link_url}
+> {link_url}
 
 {freeze}`
       },
@@ -968,10 +966,10 @@
         desc: "Человек отстоял срок и передал пост новому лидеру",
         fields: [
           { key: "greeting", label: "Приветствие", default: "Доброго времени суток, уважаемые граждане!" },
-          { key: "old_person", label: "Тег / ник кто отстоял и передал", default: "@СМИ | Орех | Dimchik_Vpotoke" },
+          { key: "old_person", label: "ID человека (только цифры)", default: "", type: "user_id" },
           { key: "old_role", label: "Его старая роль (опционально)", default: "" },
           { key: "new_role", label: "Название / роль нового поста", default: "" },
-          { key: "new_person", label: "Тег / ник нового лидера", default: "@NS | Ivan_Willson | X" },
+          { key: "new_person", label: "ID нового лидера (только цифры)", default: "", type: "user_id" },
           { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "" }
         ],
         template: `{greeting}
@@ -993,7 +991,7 @@
         fields: [
           { key: "greeting", label: "Приветствие", default: "Приветствую, Уважаемые граждане!" },
           { key: "role", label: "Роль / пост", default: "" },
-          { key: "person", label: "Тег / ник нового лидера", default: "@29 | Santiago Dare" },
+          { key: "person", label: "ID человека (только цифры)", default: "", type: "user_id" },
           { key: "wish", label: "Пожелание", default: "Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!" },
           { key: "freeze", label: "Заморозка", default: "Фракция заморожена на 24 часа" }
         ],
@@ -1011,7 +1009,7 @@
         desc: "Только информация, что человек отстоял срок (без заявок и передачи)",
         fields: [
           { key: "greeting", label: "Приветствие", default: "Уважаемые игроки, приветствую вас!" },
-          { key: "person", label: "Тег / ник человека", default: "@ФСБ | Arsen_Hamzoyan | 8" },
+          { key: "person", label: "ID человека (только цифры)", default: "", type: "user_id" },
           { key: "action", label: "Что сделал", default: "успешно отстоял первый срок и переведен на второй." },
           { key: "wish", label: "Пожелание", default: "Желаем успехов на новом сроке!" },
           { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "Фракция заморожена на 24 часа." }
@@ -1030,26 +1028,23 @@
         desc: "Короткое сообщение только про открытие заявлений",
         fields: [
           { key: "role", label: "Роль / пост", default: "" },
-          { key: "link_text", label: "Название канала / текста ссылки", default: "Заявления на пост лидера МЗ-Ю" },
           { key: "link_url", label: "Ссылка на заявки (URL)", default: "" }
         ],
         template: `Открыты заявления на пост {role}.
 Заявления можно подать по ссылке ниже:
 
-> {link_text}
-{link_url}`
+> {link_url}`
       },
       {
         id: "removal",
         name: "Снятие с поста",
         desc: "Человек снят с поста + открытие заявок",
         fields: [
-          { key: "person", label: "Тег / ник человека", default: "@Matvey_Owner" },
+          { key: "person", label: "ID человека (только цифры)", default: "", type: "user_id" },
           { key: "role", label: "Роль / пост, с которого снят", default: "" },
           { key: "reason", label: "Причина снятия", default: "по собственному желанию" },
           { key: "chsl", label: "ЧСЛ (на сколько)", default: "1 месяц" },
           { key: "open_text", label: "Текст про открытие заявок", default: "Открыты заявления на пост лидера" },
-          { key: "link_text", label: "Название канала / текста ссылки", default: "Заявления на пост лидера МВД-Ю" },
           { key: "link_url", label: "Ссылка на заявки (URL)", default: "" }
         ],
         template: `{person} снят с поста {role} {reason}. ЧСЛ {chsl}
@@ -1057,8 +1052,7 @@
 {open_text} {role}.
 Заявление можно подать по ссылке ниже:
 
-> {link_text}
-{link_url}`
+> {link_url}`
       },
       {
         id: "freeze_only",
@@ -1089,7 +1083,7 @@
         fields: [
           {key:'greeting',label:'Приветствие',default:'Уважаемые игроки, приветствую вас!'},
           {key:'leader_role',label:'Роль лидера',default:'<@&1177673463197077515>'},
-          {key:'leader_tag',label:'Тег человека в Discord',default:'<@563929601135476739>'},
+          {key:'leader_tag',label:'ID человека (только цифры)',default:'',type:'user_id'},
           {key:'wish',label:'Пожелание',default:'Желаем успехов на новом сроке!'},
           {key:'freeze',label:'Текст заморозки',default:'Фракция заморожена на 24 часа.'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
@@ -1101,7 +1095,7 @@
         name: 'Отстоял срок · открытие заявлений',
         desc: 'Лидер завершил срок, открываются заявления на его пост',
         fields: [
-          {key:'leader_tag',label:'Тег человека в Discord',default:'<@1563131890016329740>'},
+          {key:'leader_tag',label:'ID человека (только цифры)',default:'',type:'user_id'},
           {key:'role',label:'Роль / пост',default:'<@&1177673468532244490>'},
           {key:'link',label:'Ссылка на заявления',default:'https://discord.com/channels/1177672132914847775/1577752093849166026'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
@@ -1113,7 +1107,7 @@
         name: 'Снят с поста',
         desc: 'Снятие по собственному желанию с указанием ЧСЛ и ссылки на заявления',
         fields: [
-          {key:'leader_tag',label:'Тег человека в Discord',default:'<@1420828426474098689>'},
+          {key:'leader_tag',label:'ID человека (только цифры)',default:'',type:'user_id'},
           {key:'role',label:'Роль / пост',default:'<@&1177673465885622353>'},
           {key:'reason',label:'Причина снятия',default:'по собственному желанию'},
           {key:'chsl',label:'Срок ЧСЛ',default:'1 месяц'},
@@ -1128,9 +1122,9 @@
         desc: 'Лидер переводится на администратора, новый лидер назначается по передаче',
         fields: [
           {key:'old_role',label:'Роль старого лидера',default:'<@&1177673470176411720>'},
-          {key:'old_leader',label:'Тег старого лидера',default:'<@1342217028957896880>'},
+          {key:'old_leader',label:'ID старого лидера (только цифры)',default:'',type:'user_id'},
           {key:'new_role',label:'Роль нового лидера',default:'<@&1177673470176411720>'},
-          {key:'new_leader',label:'Тег нового лидера',default:'<@1550551302361190480>'},
+          {key:'new_leader',label:'ID нового лидера (только цифры)',default:'',type:'user_id'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
         ],
         template: `**Доброго времени суток, уважаемые граждане! **\n\n* {old_role}  {old_leader} успешно отстоял свой срок и переводится на пост администратора!\n**Благодарим за вклад и работу**\n\n*Новым {new_role} по передаче и пройденной переаттестации становится - {new_leader} !*\n\n*Желаем ему успешного срока лидера. Поздравим его в общем чате!*\n\n{citizen_role}`
@@ -1141,7 +1135,7 @@
         desc: 'Назначение одного лидера по итогам обзвона',
         fields: [
           {key:'role',label:'Роль / пост',default:'<@&1177673467148124160>'},
-          {key:'leader',label:'Тег нового лидера',default:'<@1405460157655154822>'},
+          {key:'leader',label:'ID нового лидера (только цифры)',default:'',type:'user_id'},
           {key:'wish',label:'Пожелание',default:'Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!'},
           {key:'freeze',label:'Текст заморозки',default:'Фракция заморожена на 24 часа'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
@@ -1154,9 +1148,9 @@
         desc: 'Одновременно назначаются новые лидеры на две роли после обзвона',
         fields: [
           {key:'role_one',label:'Первая роль',default:'<@&1177673468532244490>'},
-          {key:'leader_one',label:'Первый новый лидер',default:'<@1563131890016329740>'},
+          {key:'leader_one',label:'ID первого нового лидера (только цифры)',default:'',type:'user_id'},
           {key:'role_two',label:'Вторая роль',default:'<@&1177673469157199965>'},
-          {key:'leader_two',label:'Второй новый лидер',default:'<@784517446517260298>'},
+          {key:'leader_two',label:'ID второго нового лидера (только цифры)',default:'',type:'user_id'},
           {key:'wish',label:'Пожелание',default:'Желаем им успешного срока лидера. Вы можете поздравить их в общем чате!'},
           {key:'freeze',label:'Текст заморозки',default:'Фракции заморожены на 24 часа'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
@@ -1176,8 +1170,8 @@
     ];
     function makeOpgTemplate(opg, kind) {
       const common = [
-        { key: 'leader', label: 'Упоминание лидера (Discord)', default: '<@ID_ЛИДЕРА>' },
-        { key: 'nickname', label: 'Игровой ник лидера', default: 'Имя_Фамилия' }
+        { key: 'leader', label: 'ID лидера (только цифры)', default: '', type: 'user_id' },
+        { key: 'nickname', label: 'Игровой ник лидера', default: '' }
       ];
       const linkFields = [
         { key: 'link_url', label: 'Ссылка на заявления (URL)', default: opg.links[kind] || '' }
@@ -1302,7 +1296,9 @@
         const isMentionField = f.key.includes("mention") || f.key.includes("role");
 
         let inputHtml = "";
-        if (isMentionField) {
+        if (f.type === "user_id") {
+          inputHtml = `<input type="text" inputmode="numeric" pattern="[0-9]*" id="field_${f.key}" value="${escapeHtml(f.default)}" placeholder="Введи Discord ID — будет создано <@ID>" />`;
+        } else if (isMentionField) {
           inputHtml = `
             <div class="role-select-wrap" id="wrap_${f.key}">
               <div class="role-select-trigger" id="trigger_${f.key}">
@@ -1448,7 +1444,11 @@
       // ===== Генерация =====
       let text = currentTemplate.template;
       currentTemplate.fields.forEach(f => {
-        const val = document.getElementById(`field_${f.key}`)?.value || "";
+        let val = (document.getElementById(`field_${f.key}`)?.value || "").trim();
+        if (f.type === "user_id") {
+          val = val.replace(/\D/g, "");
+          val = val ? `<@${val}>` : "";
+        }
         text = text.replaceAll(`{${f.key}}`, val);
       });
 
@@ -1751,7 +1751,7 @@
 
     // Backup and restore
     document.getElementById('exportDataBtn')?.addEventListener('click',()=>{
-      const payload={version:'2.0.2',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
+      const payload={version:'2.0.3',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
       const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
     });
     document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataFile').click());
@@ -1767,4 +1767,4 @@
 
   </script>
 </body>
- </html>
+  </html>
