@@ -1,1472 +1,186 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Генератор сообщений — Discord GOS</title>
-  <style>
-    :root {
-      --cyan: #00d4c8;
-      --cyan-dark: #00b8ae;
-      --cyan-light: #e0fffd;
-      --bg: #00cfc4;
-      --sidebar: #00c4b8;
-      --header: #0d0d0d;
-      --card: #ffffff;
-      --text: #1a1a1a;
-      --muted: #666;
-      --border: #e0e0e0;
-      --danger: #ff4d4d;
-      --success: #22c55e;
-      --yellow: #f59e0b;
-      --purple: #8b5cf6;
-      --blue: #3b82f6;
-      --red: #ef4444;
-      --orange: #f97316;
-    }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    /* Header */
-    .header {
-      background: var(--header);
-      color: white;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .logo {
-      width: 34px;
-      height: 34px;
-      background: linear-gradient(135deg, #00d4c8, #00a89e);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 18px;
-      color: white;
-    }
-
-    .header-title {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .admin-badge {
-      background: #1a1a1a;
-      border: 1px solid #333;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .admin-badge span {
-      width: 8px;
-      height: 8px;
-      background: var(--cyan);
-      border-radius: 50%;
-    }
-
-    /* Layout */
-    .layout {
-      display: flex;
-      min-height: calc(100vh - 52px);
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 220px;
-      background: var(--sidebar);
-      padding: 16px 0;
-      flex-shrink: 0;
-      transition: transform 0.25s ease;
-    }
-
-    .sidebar-title {
-      color: white;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      padding: 0 16px 12px;
-      opacity: 0.9;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 16px;
-      color: rgba(255,255,255,0.85);
-      font-size: 14px;
-      cursor: pointer;
-      transition: all 0.15s;
-      border-left: 3px solid transparent;
-    }
-
-    .nav-item:hover {
-      background: rgba(255,255,255,0.1);
-      color: white;
-    }
-
-    .nav-item.active {
-      background: rgba(255,255,255,0.18);
-      color: white;
-      border-left-color: white;
-      font-weight: 600;
-    }
-
-    .nav-item svg {
-      width: 18px;
-      height: 18px;
-      opacity: 0.9;
-    }
-
-    /* Main */
-    .main {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      max-width: 100%;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      overflow: hidden;
-    }
-
-    .card-header {
-      padding: 16px 18px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card-title::before {
-      content: "";
-      width: 4px;
-      height: 18px;
-      background: var(--cyan);
-      border-radius: 2px;
-    }
-
-    .card-body {
-      padding: 16px 18px 20px;
-    }
-
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 4px;
-      margin-bottom: 16px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .tab {
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
-      cursor: pointer;
-      background: #f3f4f6;
-      color: #555;
-      border: none;
-      transition: all 0.15s;
-    }
-
-    .tab.active {
-      background: var(--cyan);
-      color: white;
-    }
-
-    /* Form */
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #333;
-    }
-
-    .form-label span {
-      font-weight: 400;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    input[type="text"],
-    textarea,
-    select {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1.5px solid #e5e7eb;
-      border-radius: 9px;
-      font-size: 14px;
-      font-family: inherit;
-      transition: border-color 0.15s, box-shadow 0.15s;
-      background: #fafafa;
-    }
-
-    input:focus,
-    textarea:focus,
-    select:focus {
-      outline: none;
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(0, 212, 200, 0.15);
-      background: white;
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    /* Role / Mention builder */
-    .mention-builder {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .mention-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      color: white;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .mention-chip .remove {
-      opacity: 0.7;
-      font-size: 14px;
-      line-height: 1;
-    }
-
-    .mention-chip .remove:hover {
-      opacity: 1;
-    }
-
-    /* Role select dropdown */
-    .role-select-wrap {
-      position: relative;
-    }
-
-    .role-select-trigger {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 13px;
-      border: 1.5px solid #e5e7eb;
-      border-radius: 9px;
-      background: #fafafa;
-      cursor: pointer;
-      font-size: 14px;
-      transition: border-color 0.15s, box-shadow 0.15s;
-      min-height: 44px;
-    }
-
-    .role-select-trigger:hover {
-      border-color: var(--cyan);
-    }
-
-    .role-select-value {
-      color: #555;
-      display: flex;
-      align-items: center;
-    }
-
-    .role-select-arrow {
-      color: #999;
-      font-size: 12px;
-    }
-
-    .role-select-dropdown {
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
-      background: white;
-      border: 1.5px solid #e5e7eb;
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-      z-index: 50;
-      max-height: 260px;
-      overflow-y: auto;
-    }
-
-    .role-select-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      cursor: pointer;
-      font-size: 14px;
-      transition: background 0.12s;
-    }
-
-    .role-select-option:hover {
-      background: #f0fffe;
-    }
-
-    .role-select-option:first-child {
-      border-radius: 10px 10px 0 0;
-    }
-
-    .role-select-option:last-child {
-      border-radius: 0 0 10px 10px;
-    }
-
-    .role-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .role-name {
-      flex: 1;
-    }
-
-    .role-id-badge {
-      font-size: 10px;
-      background: #e0f2fe;
-      color: #0369a1;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 600;
-    }
-
-    .role-hidden-input {
-      display: none;
-    }
-
-    .role-select-manual {
-      border-top: 1px solid #eee;
-      color: #666;
-    }
-
-    /* Валидация — ошибки */
-    .field-error {
-      border-color: #ef4444 !important;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
-    }
-
-    .error-msg {
-      color: #ef4444;
-      font-size: 12px;
-      margin-top: 4px;
-      font-weight: 500;
-    }
-
-    .color-picker {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .color-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.15s;
-    }
-
-    .color-btn:hover,
-    .color-btn.active {
-      transform: scale(1.15);
-      border-color: #333;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 11px 18px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      transition: all 0.15s;
-      font-family: inherit;
-    }
-
-    .btn-primary {
-      background: var(--cyan);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background: var(--cyan-dark);
-    }
-
-    .btn-secondary {
-      background: #f3f4f6;
-      color: #333;
-    }
-
-    .btn-secondary:hover {
-      background: #e5e7eb;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: white;
-    }
-
-    .btn-block {
-      width: 100%;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
-
-    /* Preview */
-    .preview-box {
-      background: #313338;
-      border-radius: 10px;
-      padding: 16px;
-      color: #dbdee1;
-      font-size: 15px;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      word-break: break-word;
-      min-height: 120px;
-      font-family: "gg sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    }
-
-    .preview-box .discord-mention {
-      background: rgba(88, 101, 242, 0.3);
-      color: #c9cdfb;
-      padding: 0 4px;
-      border-radius: 3px;
-      font-weight: 500;
-    }
-
-    .preview-box .role-mention {
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-weight: 500;
-      color: white;
-    }
-
-    .preview-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    /* History list */
-    .history-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      cursor: pointer;
-      transition: border-color 0.15s;
-      border-left: 4px solid var(--cyan);
-    }
-
-    .history-item:hover {
-      border-color: var(--cyan);
-    }
-
-    .history-item .meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .history-item .text {
-      font-size: 13px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* Mobile sidebar toggle */
-    .menu-btn {
-      display: none;
-      background: none;
-      border: none;
-      color: white;
-      font-size: 22px;
-      padding: 4px 8px;
-      cursor: pointer;
-    }
-
-    .overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.4);
-      z-index: 90;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .sidebar {
-        position: fixed;
-        left: 0;
-        top: 52px;
-        bottom: 0;
-        z-index: 95;
-        transform: translateX(-100%);
-      }
-
-      .sidebar.open {
-        transform: translateX(0);
-      }
-
-      .menu-btn {
-        display: block;
-      }
-
-      .overlay.show {
-        display: block;
-      }
-
-      .main {
-        padding: 12px;
-      }
-
-      .card-body {
-        padding: 14px;
-      }
-
-      .btn-row {
-        flex-direction: column;
-      }
-
-      .btn-row .btn {
-        width: 100%;
-      }
-    }
-
-    /* Helpers */
-    .hidden { display: none !important; }
-    .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 12px; }
-    .mb-2 { margin-bottom: 8px; }
-    .text-muted { color: var(--muted); font-size: 13px; }
-    .flex { display: flex; gap: 8px; align-items: center; }
-    .flex-1 { flex: 1; }
-
-    /* Template cards */
-    .template-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 500px) {
-      .template-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .template-card {
-      border: 1.5px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 14px;
-      cursor: pointer;
-      transition: all 0.15s;
-      background: #fafafa;
-    }
-
-    .template-card:hover,
-    .template-card.active {
-      border-color: var(--cyan);
-      background: #f0fffe;
-    }
-
-    .template-card h4 {
-      font-size: 14px;
-      margin-bottom: 4px;
-    }
-
-    .template-card p {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: #1a1a1a;
-      color: white;
-      padding: 12px 22px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 500;
-      z-index: 200;
-      transition: transform 0.3s ease;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div class="header-left">
-      <button class="menu-btn" id="menuBtn">☰</button>
-      <div class="logo">G</div>
-      <div class="header-title">ГЕНЕРАТОР</div>
-    </div>
-    <div class="header-right">
-      <div class="admin-badge">
-        <span></span>
-        GOS
-      </div>
-    </div>
-  </div>
-
-  <div class="overlay" id="overlay"></div>
-
-  <div class="layout">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-title">Меню</div>
-      <div class="nav-item active" data-page="templates">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        Шаблоны
-      </div>
-      <div class="nav-item" data-page="custom">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        Свой формат
-      </div>
-      <div class="nav-item" data-page="mentions">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        Роли и теги
-      </div>
-      <div class="nav-item" data-page="history">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        История
-      </div>
-    </aside>
-
-    <main class="main">
-      <!-- PAGE: Templates -->
-      <div id="page-templates" class="card">
-        <div class="card-header">
-          <div class="card-title">Шаблоны сообщений</div>
-        </div>
-        <div class="card-body">
-          <p class="text-muted mb-2">Выбери шаблон и заполни поля. Всё кастомизируется.</p>
-          <div class="template-grid" id="templateGrid"></div>
-        </div>
-      </div>
-
-      <!-- PAGE: Generator (after choosing template) -->
-      <div id="page-generator" class="card hidden">
-        <div class="card-header">
-          <div class="card-title" id="genTitle">Генератор</div>
-          <button class="btn btn-secondary" id="backToTemplates" style="padding:7px 12px;font-size:13px;">← Назад</button>
-        </div>
-        <div class="card-body">
-          <div id="formFields"></div>
-
-          <div class="form-group mt-3">
-            <div class="form-label">Дополнительный текст <span>(необязательно)</span></div>
-            <textarea id="extraText" placeholder="Любой дополнительный текст в конце сообщения..."></textarea>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-primary btn-block" id="generateBtn">Сгенерировать</button>
-          </div>
-
-          <div class="mt-3" id="previewSection" style="display:none;">
-            <div class="preview-label">Превью (как будет в Discord)</div>
-            <div class="preview-box" id="previewBox"></div>
-            <div class="btn-row">
-              <button class="btn btn-success btn-block" id="copyBtn">📋 Скопировать</button>
-              <button class="btn btn-secondary" id="saveHistoryBtn">💾 В историю</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PAGE: Custom format -->
-      <div id="page-custom" class="card hidden">
-        <div class="card-header">
-          <div class="card-title">Свой формат</div>
-        </div>
-        <div class="card-body">
-          <p class="text-muted mb-2">
-            Пиши свой шаблон. Используй плейсхолдеры:<br>
-            <code>{имя}</code> <code>{фракция}</code> <code>{роль}</code> <code>{тег}</code> <code>{срок}</code> и любые свои.
-          </p>
-
-          <div class="form-group">
-            <div class="form-label">Название шаблона</div>
-            <input type="text" id="customName" placeholder="Например: Назначение лидера" />
-          </div>
-
-          <div class="form-group">
-            <div class="form-label">Шаблон сообщения</div>
-            <textarea id="customTemplate" rows="8" placeholder="Приветствую, Уважаемые граждане!
-
-По итогам обзвона новый {роль} назначен {тег}
-
-Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!
-
-Фракция заморожена на 24 часа."></textarea>
-          </div>
-
-          <div class="form-group">
-            <div class="form-label">Плейсхолдеры (через запятую)</div>
-            <input type="text" id="customPlaceholders" placeholder="роль, тег, фракция, имя" />
-          </div>
-
-          <button class="btn btn-primary btn-block" id="useCustomBtn">Использовать этот формат</button>
-        </div>
-      </div>
-
-      <!-- PAGE: Mentions / Roles -->
-      <div id="page-mentions" class="card hidden">
-        <div class="card-header">
-          <div class="card-title">Роли и теги</div>
-        </div>
-        <div class="card-body">
-          <p class="text-muted mb-2">
-            Здесь хранятся роли. Если указан <b>ID роли</b> — при вставке будет настоящий пинг Discord (<code>&lt;@&amp;ID&gt;</code>).
-          </p>
-
-          <div class="form-group">
-            <div class="form-label">Название (как отображается)</div>
-            <input type="text" id="newMentionText" placeholder="МЗ-А | Лидер фракции" />
-          </div>
-
-          <div class="form-group">
-            <div class="form-label">ID роли Discord <span>(необязательно, но нужно для настоящего пинга)</span></div>
-            <input type="text" id="newMentionId" placeholder="1177673468532244490" />
-          </div>
-
-          <div class="form-group">
-            <div class="form-label">Цвет</div>
-            <div class="color-picker" id="colorPicker">
-              <div class="color-btn active" data-color="#5865F2" style="background:#5865F2"></div>
-              <div class="color-btn" data-color="#ed4245" style="background:#ed4245"></div>
-              <div class="color-btn" data-color="#57F287" style="background:#57F287"></div>
-              <div class="color-btn" data-color="#fee75c" style="background:#fee75c"></div>
-              <div class="color-btn" data-color="#eb459e" style="background:#eb459e"></div>
-              <div class="color-btn" data-color="#f97316" style="background:#f97316"></div>
-              <div class="color-btn" data-color="#00d4c8" style="background:#00d4c8"></div>
-              <div class="color-btn" data-color="#8b5cf6" style="background:#8b5cf6"></div>
-              <div class="color-btn" data-color="#64748b" style="background:#64748b"></div>
-            </div>
-          </div>
-
-          <button class="btn btn-primary btn-block" id="addMentionBtn">Добавить</button>
-
-          <div class="mt-3">
-            <div class="form-label">Твои роли и теги</div>
-            <div class="mention-builder" id="savedMentions"></div>
-            <p class="text-muted mt-2" style="font-size:12px;">Нажми на роль, чтобы скопировать её пинг</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- PAGE: History -->
-      <div id="page-history" class="card hidden">
-        <div class="card-header">
-          <div class="card-title">История</div>
-          <button class="btn btn-secondary" id="clearHistoryBtn" style="padding:7px 12px;font-size:13px;">Очистить</button>
-        </div>
-        <div class="card-body">
-          <div id="historyList">
-            <p class="text-muted">Пока пусто. Сгенерированные сообщения будут здесь.</p>
-          </div>
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <div class="toast" id="toast">Скопировано!</div>
-
-  <script>
-    // ========== DATA ==========
-    const templates = [
-      {
-        id: "term_and_open_apps",
-        name: "Отстоял срок → открыты заявки",
-        desc: "Человек отстоял срок, но не передал пост. Открываем заявления",
-        fields: [
-          { key: "greeting", label: "Приветствие", default: "Уважаемые игроки, приветствую вас!" },
-          { key: "person", label: "Тег / ник человека (кто отстоял)", default: "@ФСБ | Arsen_Hamzoyan | 8" },
-          { key: "old_role", label: "Его старая роль/пост", default: "" },
-          { key: "wish", label: "Пожелание старому", default: "Желаем успехов в дальнейшем." },
-          { key: "open_text", label: "Текст про открытие заявок", default: "Открыты заявления на пост" },
-          { key: "new_role", label: "Роль / пост, на который открыты заявки", default: "" },
-          { key: "link_text", label: "Название канала / текста ссылки", default: "Заявления на пост лидера МЗ-Ю" },
-          { key: "link_url", label: "Ссылка на заявки (URL)", default: "" },
-          { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "" }
-        ],
-        template: `{greeting}
-
-{person} успешно отстоял срок на посту {old_role}. {wish}
-
-{open_text} {new_role}.
-Заявления можно подать по ссылке ниже:
-
-> {link_text}
-{link_url}
-
-{freeze}`
-      },
-      {
-        id: "term_and_transfer",
-        name: "Отстоял срок + передал пост",
-        desc: "Человек отстоял срок и передал пост новому лидеру",
-        fields: [
-          { key: "greeting", label: "Приветствие", default: "Доброго времени суток, уважаемые граждане!" },
-          { key: "old_person", label: "Тег / ник кто отстоял и передал", default: "@СМИ | Орех | Dimchik_Vpotoke" },
-          { key: "old_role", label: "Его старая роль (опционально)", default: "" },
-          { key: "new_role", label: "Название / роль нового поста", default: "" },
-          { key: "new_person", label: "Тег / ник нового лидера", default: "@NS | Ivan_Willson | X" },
-          { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "" }
-        ],
-        template: `{greeting}
-
-• {old_person} успешно отстоял свой срок и переводится на пост администратора!
-Благодарим за вклад и работу
-
-Новым {new_role} по передаче и пройденной переаттестации становится — {new_person} !
-
-Желаем ему успешного срока лидера.
-Поздравим его в общем чате!
-
-{freeze}`
-      },
-      {
-        id: "new_leader_obzvon",
-        name: "Назначение после обзвона",
-        desc: "По итогам обзвона назначен новый лидер",
-        fields: [
-          { key: "greeting", label: "Приветствие", default: "Приветствую, Уважаемые граждане!" },
-          { key: "role", label: "Роль / пост", default: "" },
-          { key: "person", label: "Тег / ник нового лидера", default: "@29 | Santiago Dare" },
-          { key: "wish", label: "Пожелание", default: "Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!" },
-          { key: "freeze", label: "Заморозка", default: "Фракция заморожена на 24 часа" }
-        ],
-        template: `{greeting}
-
-По итогам обзвона новый {role} назначен {person}
-
-{wish}
-
-{freeze}`
-      },
-      {
-        id: "term_only",
-        name: "Просто отстоял срок",
-        desc: "Только информация, что человек отстоял срок (без заявок и передачи)",
-        fields: [
-          { key: "greeting", label: "Приветствие", default: "Уважаемые игроки, приветствую вас!" },
-          { key: "person", label: "Тег / ник человека", default: "@ФСБ | Arsen_Hamzoyan | 8" },
-          { key: "action", label: "Что сделал", default: "успешно отстоял первый срок и переведен на второй." },
-          { key: "wish", label: "Пожелание", default: "Желаем успехов на новом сроке!" },
-          { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "Фракция заморожена на 24 часа." }
-        ],
-        template: `{greeting}
-
-{person} {action}
-
-{wish}
-
-{freeze}`
-      },
-      {
-        id: "open_apps_only",
-        name: "Только открытие заявок",
-        desc: "Короткое сообщение только про открытие заявлений",
-        fields: [
-          { key: "role", label: "Роль / пост", default: "" },
-          { key: "link_text", label: "Название канала / текста ссылки", default: "Заявления на пост лидера МЗ-Ю" },
-          { key: "link_url", label: "Ссылка на заявки (URL)", default: "" }
-        ],
-        template: `Открыты заявления на пост {role}.
-Заявления можно подать по ссылке ниже:
-
-> {link_text}
-{link_url}`
-      },
-      {
-        id: "removal",
-        name: "Снятие с поста",
-        desc: "Человек снят с поста + открытие заявок",
-        fields: [
-          { key: "person", label: "Тег / ник человека", default: "@Matvey_Owner" },
-          { key: "role", label: "Роль / пост, с которого снят", default: "" },
-          { key: "reason", label: "Причина снятия", default: "по собственному желанию" },
-          { key: "chsl", label: "ЧСЛ (на сколько)", default: "1 месяц" },
-          { key: "open_text", label: "Текст про открытие заявок", default: "Открыты заявления на пост лидера" },
-          { key: "link_text", label: "Название канала / текста ссылки", default: "Заявления на пост лидера МВД-Ю" },
-          { key: "link_url", label: "Ссылка на заявки (URL)", default: "" }
-        ],
-        template: `{person} снят с поста {role} {reason}. ЧСЛ {chsl}
-
-{open_text} {role}.
-Заявление можно подать по ссылке ниже:
-
-> {link_text}
-{link_url}`
-      },
-      {
-        id: "freeze_only",
-        name: "Только заморозка",
-        desc: "Короткое сообщение о заморозке фракции",
-        fields: [
-          { key: "faction", label: "Текст заморозки", default: "Фракция заморожена на 24 часа" }
-        ],
-        template: `{faction}`
-      },
-      {
-        id: "custom_quick",
-        name: "Свободный текст",
-        desc: "Просто напиши всё сам + добавь теги",
-        fields: [
-          { key: "text", label: "Текст сообщения", default: "" }
-        ],
-        template: `{text}`
-      }
-    ];
-
-    // Default roles with real Discord IDs
-    const defaultRoles = [
-      { text: "Лидер ФСБ", id: "1177673463197077515", color: "#5865F2" },
-      { text: "Право", id: "1177673462182060144", color: "#57F287" },
-      { text: "МВД-А", id: "1177673464736399481", color: "#3b82f6" },
-      { text: "МВД-Ю", id: "1177673465885622353", color: "#3b82f6" },
-      { text: "МЗ-А", id: "1177673468532244490", color: "#ed4245" },
-      { text: "МЗ-Ю", id: "1177673469157199965", color: "#ed4245" },
-      { text: "СМИ", id: "1177673470176411720", color: "#f97316" }
-    ];
-
-    // State
-    let currentTemplate = null;
-    let savedMentions = JSON.parse(localStorage.getItem("gos_mentions") || "null");
-    if (!savedMentions || !Array.isArray(savedMentions)) {
-      savedMentions = [...defaultRoles];
-    } else {
-      // Merge defaults if missing (by ID)
-      defaultRoles.forEach(def => {
-        const exists = savedMentions.some(m => m.id === def.id);
-        if (!exists) savedMentions.push(def);
-      });
-    }
-    localStorage.setItem("gos_mentions", JSON.stringify(savedMentions));
-    let history = JSON.parse(localStorage.getItem("gos_history") || "[]");
-    let selectedColor = "#5865F2";
-
-    // ========== UI HELPERS ==========
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2000);
-    }
-
-    function showPage(id) {
-      document.querySelectorAll("[id^=page-]").forEach(el => el.classList.add("hidden"));
-      document.getElementById("page-" + id).classList.remove("hidden");
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-      const nav = document.querySelector(`.nav-item[data-page="${id}"]`);
-      if (nav) nav.classList.add("active");
-      closeSidebar();
-    }
-
-    function openSidebar() {
-      document.getElementById("sidebar").classList.add("open");
-      document.getElementById("overlay").classList.add("show");
-    }
-
-    function closeSidebar() {
-      document.getElementById("sidebar").classList.remove("open");
-      document.getElementById("overlay").classList.remove("show");
-    }
-
-    // ========== TEMPLATES ==========
-    function renderTemplates() {
-      const grid = document.getElementById("templateGrid");
-      grid.innerHTML = templates.map(t => `
-        <div class="template-card" data-id="${t.id}">
-          <h4>${t.name}</h4>
-          <p>${t.desc}</p>
-        </div>
-      `).join("");
-
-      grid.querySelectorAll(".template-card").forEach(card => {
-        card.addEventListener("click", () => {
-          const id = card.dataset.id;
-          currentTemplate = templates.find(t => t.id === id);
-          openGenerator(currentTemplate);
-        });
-      });
-    }
-
-    function getMentionValue(m) {
-      // If role has Discord ID — return real mention, otherwise just text
-      if (m.id) return `<@&${m.id}>`;
-      return m.text.startsWith("@") ? m.text : `@${m.text}`;
-    }
-
-    function openGenerator(tpl) {
-      document.getElementById("genTitle").textContent = tpl.name;
-      const container = document.getElementById("formFields");
-      container.innerHTML = "";
-
-      tpl.fields.forEach(f => {
-        const div = document.createElement("div");
-        div.className = "form-group";
-
-        const isMentionField = f.key.includes("mention") || f.key.includes("role");
-
-        let inputHtml = "";
-        if (isMentionField) {
-          inputHtml = `
-            <div class="role-select-wrap" id="wrap_${f.key}">
-              <div class="role-select-trigger" id="trigger_${f.key}">
-                <span class="role-select-value" id="value_${f.key}">Нажми, чтобы выбрать роль...</span>
-                <span class="role-select-arrow">▾</span>
-              </div>
-              <div class="role-select-dropdown hidden" id="dropdown_${f.key}">
-                ${savedMentions.map((m, i) => `
-                  <div class="role-select-option" data-field="${f.key}" data-index="${i}">
-                    <span class="role-dot" style="background:${m.color}"></span>
-                    <span class="role-name">${escapeHtml(m.text)}</span>
-                    ${m.id ? '<span class="role-id-badge">ID</span>' : ''}
-                  </div>
-                `).join("")}
-                <div class="role-select-option role-select-manual" data-field="${f.key}">
-                  <span class="role-dot" style="background:#64748b"></span>
-                  <span class="role-name">✏️ Ввести вручную...</span>
-                </div>
-              </div>
-              <input type="text" id="field_${f.key}" value="${escapeHtml(f.default)}" class="role-hidden-input" />
-            </div>
-          `;
-        } else if (f.key === "text") {
-          inputHtml = `<textarea id="field_${f.key}" rows="5" placeholder="${f.label}">${escapeHtml(f.default)}</textarea>`;
-        } else {
-          inputHtml = `<input type="text" id="field_${f.key}" value="${escapeHtml(f.default)}" />`;
-        }
-
-        div.innerHTML = `
-          <div class="form-label">${f.label}</div>
-          ${inputHtml}
-        `;
-        container.appendChild(div);
-      });
-
-      // Bind dropdown events
-      container.querySelectorAll(".role-select-trigger").forEach(trigger => {
-        trigger.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const field = trigger.id.replace("trigger_", "");
-          const dropdown = document.getElementById(`dropdown_${field}`);
-          // Close others
-          document.querySelectorAll(".role-select-dropdown").forEach(d => {
-            if (d !== dropdown) d.classList.add("hidden");
-          });
-          dropdown.classList.toggle("hidden");
-        });
-      });
-
-      container.querySelectorAll(".role-select-option").forEach(opt => {
-        opt.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const field = opt.dataset.field;
-          const input = document.getElementById(`field_${field}`);
-          const valueEl = document.getElementById(`value_${field}`);
-          const dropdown = document.getElementById(`dropdown_${field}`);
-
-          if (opt.classList.contains("role-select-manual")) {
-            // Switch to manual input
-            dropdown.classList.add("hidden");
-            input.classList.remove("role-hidden-input");
-            input.style.display = "block";
-            input.focus();
-            valueEl.parentElement.style.display = "none";
-            return;
-          }
-
-          const m = savedMentions[+opt.dataset.index];
-          const val = getMentionValue(m);
-          input.value = val;
-          valueEl.innerHTML = `<span class="role-dot" style="background:${m.color};width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:6px;"></span>${escapeHtml(m.text)}`;
-          dropdown.classList.add("hidden");
-        });
-      });
-
-      // Close dropdowns on outside click
-      document.addEventListener("click", () => {
-        document.querySelectorAll(".role-select-dropdown").forEach(d => d.classList.add("hidden"));
-      });
-
-      document.getElementById("extraText").value = "";
-      document.getElementById("previewSection").style.display = "none";
-      showPage("generator");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    // ========== GENERATE ==========
-    function generate() {
-      if (!currentTemplate) return;
-
-      // ===== Валидация =====
-      // Какие поля считаем важными (нельзя оставлять пустыми)
-      const requiredKeys = ["person", "old_person", "new_person", "role", "old_role", "new_role"];
-      const errors = [];
-
-      // Сбрасываем старую подсветку ошибок
-      document.querySelectorAll(".field-error").forEach(el => el.classList.remove("field-error"));
-      document.querySelectorAll(".error-msg").forEach(el => el.remove());
-
-      currentTemplate.fields.forEach(f => {
-        const input = document.getElementById(`field_${f.key}`);
-        if (!input) return;
-
-        const val = (input.value || "").trim();
-        const isRequired = requiredKeys.includes(f.key);
-
-        // Для ролей проверяем и скрытое поле, и видимый триггер
-        if (isRequired && !val) {
-          errors.push(f.label);
-
-          // Подсветка
-          const wrap = document.getElementById(`wrap_${f.key}`);
-          if (wrap) {
-            const trigger = wrap.querySelector(".role-select-trigger");
-            if (trigger) trigger.classList.add("field-error");
-          } else {
-            input.classList.add("field-error");
-          }
-
-          // Сообщение под полем
-          const msg = document.createElement("div");
-          msg.className = "error-msg";
-          msg.textContent = "Обязательное поле";
-          input.parentElement.appendChild(msg);
-        }
-      });
-
-      if (errors.length > 0) {
-        showToast("Заполни обязательные поля");
-        // Скролл к первой ошибке
-        const firstError = document.querySelector(".field-error");
-        if (firstError) firstError.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-
-      // ===== Генерация =====
-      let text = currentTemplate.template;
-      currentTemplate.fields.forEach(f => {
-        const val = document.getElementById(`field_${f.key}`)?.value || "";
-        text = text.replaceAll(`{${f.key}}`, val);
-      });
-
-      const extra = document.getElementById("extraText").value.trim();
-      if (extra) text += "\n\n" + extra;
-
-      // Убираем лишние пустые строки
-      text = text.replace(/\n{3,}/g, "\n\n").trim();
-
-      // Превью
-      let preview = escapeHtml(text);
-      preview = preview.replace(/&lt;@&amp;(\d+)&gt;/g, '<span class="discord-mention">&lt;@&amp;$1&gt;</span>');
-      preview = preview.replace(/(@[^\s\n<&]+(?:\s*\|\s*[^\s\n<&]+)*)/g, '<span class="discord-mention">$1</span>');
-
-      document.getElementById("previewBox").innerHTML = preview.replace(/\n/g, "<br>");
-      document.getElementById("previewSection").style.display = "block";
-      document.getElementById("previewBox").dataset.raw = text;
-
-      document.getElementById("previewSection").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function copyToClipboard() {
-      const raw = document.getElementById("previewBox").dataset.raw;
-      if (!raw) return;
-      navigator.clipboard.writeText(raw).then(() => {
-        showToast("Скопировано в буфер!");
-      }).catch(() => {
-        // fallback
-        const ta = document.createElement("textarea");
-        ta.value = raw;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("Скопировано!");
-      });
-    }
-
-    function saveToHistory() {
-      const raw = document.getElementById("previewBox").dataset.raw;
-      if (!raw) return;
-      history.unshift({
-        text: raw,
-        date: new Date().toLocaleString("ru-RU"),
-        template: currentTemplate?.name || "Свой"
-      });
-      if (history.length > 30) history = history.slice(0, 30);
-      localStorage.setItem("gos_history", JSON.stringify(history));
-      showToast("Сохранено в историю");
-      renderHistory();
-    }
-
-    // ========== MENTIONS ==========
-    function renderMentions() {
-      const box = document.getElementById("savedMentions");
-      if (!savedMentions.length) {
-        box.innerHTML = `<p class="text-muted">Пока нет сохранённых ролей. Добавь выше.</p>`;
-        return;
-      }
-      box.innerHTML = savedMentions.map((m, i) => `
-        <span class="mention-chip" style="background:${m.color}" title="${m.id ? 'ID: ' + m.id : 'Без ID (просто текст)'}">
-          ${escapeHtml(m.text)}
-          ${m.id ? '<small style="opacity:0.7;margin-left:4px;">✓</small>' : ''}
-          <span class="remove" data-i="${i}">×</span>
-        </span>
-      `).join("");
-
-      box.querySelectorAll(".mention-chip").forEach(chip => {
-        chip.addEventListener("click", (e) => {
-          if (e.target.classList.contains("remove")) return;
-          const idx = +chip.querySelector(".remove").dataset.i;
-          const m = savedMentions[idx];
-          const val = getMentionValue(m);
-          navigator.clipboard.writeText(val).then(() => {
-            showToast(m.id ? "Скопирован пинг роли" : "Скопирован текст");
-          });
-        });
-      });
-
-      box.querySelectorAll(".remove").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          savedMentions.splice(+btn.dataset.i, 1);
-          localStorage.setItem("gos_mentions", JSON.stringify(savedMentions));
-          renderMentions();
-        });
-      });
-    }
-
-    function addMention() {
-      const text = document.getElementById("newMentionText").value.trim();
-      const id = document.getElementById("newMentionId").value.trim();
-      if (!text) {
-        showToast("Введи название роли");
-        return;
-      }
-      const item = { text, color: selectedColor };
-      if (id) item.id = id;
-      savedMentions.push(item);
-      localStorage.setItem("gos_mentions", JSON.stringify(savedMentions));
-      document.getElementById("newMentionText").value = "";
-      document.getElementById("newMentionId").value = "";
-      renderMentions();
-      showToast(id ? "Роль с ID добавлена" : "Добавлено (без ID)");
-    }
-
-    // ========== HISTORY ==========
-    function renderHistory() {
-      const list = document.getElementById("historyList");
-      if (!history.length) {
-        list.innerHTML = `<p class="text-muted">Пока пусто. Сгенерированные сообщения будут здесь.</p>`;
-        return;
-      }
-      list.innerHTML = history.map((h, i) => `
-        <div class="history-item" data-i="${i}">
-          <div class="meta">${h.date} · ${h.template}</div>
-          <div class="text">${escapeHtml(h.text)}</div>
-        </div>
-      `).join("");
-
-      list.querySelectorAll(".history-item").forEach(item => {
-        item.addEventListener("click", () => {
-          const h = history[+item.dataset.i];
-          document.getElementById("previewBox").dataset.raw = h.text;
-          let preview = escapeHtml(h.text);
-          preview = preview.replace(/(@[^\s\n]+(?:\s*\|\s*[^\s\n]+)*)/g, '<span class="discord-mention">$1</span>');
-          document.getElementById("previewBox").innerHTML = preview.replace(/\n/g, "<br>");
-          // Show a temporary generator-like view? Just copy for now
-          navigator.clipboard.writeText(h.text).then(() => showToast("Скопировано из истории"));
-        });
-      });
-    }
-
-    // ========== CUSTOM ==========
-    function useCustom() {
-      const name = document.getElementById("customName").value.trim() || "Свой формат";
-      const tplText = document.getElementById("customTemplate").value;
-      const ph = document.getElementById("customPlaceholders").value
-        .split(",")
-        .map(s => s.trim())
-        .filter(Boolean);
-
-      if (!tplText.trim()) {
-        showToast("Напиши шаблон");
-        return;
-      }
-
-      // Build fields from placeholders
-      const fields = ph.length
-        ? ph.map(p => ({ key: p, label: p, default: "" }))
-        : [{ key: "text", label: "Текст", default: "" }];
-
-      // If no placeholders detected in text, treat whole as free
-      const usedPlaceholders = [...tplText.matchAll(/\{([^}]+)\}/g)].map(m => m[1]);
-      const finalFields = usedPlaceholders.length
-        ? [...new Set(usedPlaceholders)].map(p => ({ key: p, label: p.charAt(0).toUpperCase() + p.slice(1), default: "" }))
-        : [{ key: "text", label: "Текст сообщения", default: tplText }];
-
-      currentTemplate = {
-        id: "user_custom",
-        name,
-        fields: finalFields,
-        template: usedPlaceholders.length ? tplText : "{text}"
-      };
-
-      openGenerator(currentTemplate);
-    }
-
-    // ========== EVENTS ==========
-    document.getElementById("menuBtn").addEventListener("click", openSidebar);
-    document.getElementById("overlay").addEventListener("click", closeSidebar);
-
-    document.querySelectorAll(".nav-item").forEach(item => {
-      item.addEventListener("click", () => {
-        const page = item.dataset.page;
-        if (page === "templates") {
-          showPage("templates");
-        } else if (page === "custom") {
-          showPage("custom");
-        } else if (page === "mentions") {
-          showPage("mentions");
-          renderMentions();
-        } else if (page === "history") {
-          showPage("history");
-          renderHistory();
-        }
-      });
-    });
-
-    document.getElementById("backToTemplates").addEventListener("click", () => showPage("templates"));
-    document.getElementById("generateBtn").addEventListener("click", generate);
-    document.getElementById("copyBtn").addEventListener("click", copyToClipboard);
-    document.getElementById("saveHistoryBtn").addEventListener("click", saveToHistory);
-    document.getElementById("addMentionBtn").addEventListener("click", addMention);
-    document.getElementById("useCustomBtn").addEventListener("click", useCustom);
-    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
-      if (confirm("Очистить всю историю?")) {
-        history = [];
-        localStorage.setItem("gos_history", "[]");
-        renderHistory();
-        showToast("История очищена");
-      }
-    });
-
-    // Color picker
-    document.querySelectorAll(".color-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedColor = btn.dataset.color;
-      });
-    });
-
-    // Init
-    renderTemplates();
-    renderMentions();
-  </script>
-</body>
-</html>
+import tkinter as tk
+from tkinter import ttk, simpledialog, messagebox
+import json
+
+FILE = "memo.json"
+BG = "#1e1e2e"
+FG = "#e6e6e6"
+AC = "#7aa2f7"
+BX = "#2a2a3c"
+
+# --- загрузка данных ---
+try:
+    with open(FILE, encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict) or not data:
+        data = {"Правила": []}
+except Exception:
+    data = {"Правила": []}
+
+def save():
+    with open(FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+root = tk.Tk()
+root.title("Памятка")
+root.configure(bg=BG)
+root.geometry("520x680")
+
+st = ttk.Style()
+st.theme_use("default")
+st.configure("TNotebook", background=BG, borderwidth=0)
+st.configure("TNotebook.Tab", background="#313244",
+             foreground=FG, padding=10, font=("Arial", 13))
+st.map("TNotebook.Tab",
+       background=[("selected", AC)],
+       foreground=[("selected", "#000")])
+
+nb = tk.Notebook(root, bg=BG, style="TNotebook")
+nb.pack(fill="both", expand=True, padx=8, pady=8)
+
+def btn(p, t, c):
+    return tk.Button(p, text=t, command=c, font=("Arial", 14),
+                     bg=AC, fg="#000", relief="flat",
+                     activebackground="#5c8ae6", cursor="hand2")
+
+def make_tab(name):
+    rules = data[name]
+    fr = tk.Frame(nb, bg=BG)
+    nb.add(fr, text=name)
+
+    lb = tk.Listbox(fr, font=("Arial", 16), bg=BX, fg=FG,
+                    selectbackground=AC, selectforeground="#000",
+                    highlightthickness=0, activestyle="none")
+    lb.pack(fill="both", expand=True, padx=8, pady=8)
+
+    e = tk.Entry(fr, font=("Arial", 16), bg=BX, fg=FG,
+                 insertbackground=FG, relief="flat")
+    e.pack(fill="x", padx=8, ipady=6)
+
+    edit = [None]  # индекс редактируемой строки (валидируется в add)
+
+    def refresh():
+        lb.delete(0, "end")
+        for i, t in enumerate(rules, 1):
+            lb.insert("end", f"{i}. {t}")
+
+    def add(_=None):
+        t = e.get().strip()
+        if not t:
+            # пустой Enter во время редактирования — сбрасываем режим,
+            # чтобы не перезаписать старую строку нечаянно
+            edit[0] = None
+            e.delete(0, "end")
+            return
+        if edit[0] is not None and 0 <= edit[0] < len(rules):
+            rules[edit[0]] = t
+        else:
+            rules.append(t)
+        edit[0] = None
+        e.delete(0, "end")
+        refresh()
+        save()
+
+    def change(_=None):
+        s = lb.curselection()
+        if not s:
+            messagebox.showinfo("Изменение", "Выберите правило для изменения.", parent=root)
+            return
+        edit[0] = s[0]
+        e.delete(0, "end")
+        e.insert(0, rules[s[0]])
+        e.focus_set()
+
+    def delete(_=None):
+        s = lb.curselection()
+        if not s:
+            messagebox.showinfo("Удаление", "Выберите правило для удаления.", parent=root)
+            return
+        for i in reversed(s):
+            del rules[i]
+        edit[0] = None
+        e.delete(0, "end")
+        refresh()
+        save()
+
+    def cancel(_=None):
+        edit[0] = None
+        e.delete(0, "end")
+
+    e.bind("<Return>", add)
+    lb.bind("<Double-Button-1>", change)
+    lb.bind("<Delete>", delete)
+
+    btn(fr, "Добавить / Сохранить", add).pack(fill="x", padx=8, pady=3)
+    btn(fr, "Изменить выбранное", change).pack(fill="x", padx=8, pady=3)
+    btn(fr, "Удалить выбранное", delete).pack(fill="x", padx=8, pady=3)
+    btn(fr, "Отмена редактирования", cancel).pack(fill="x", padx=8, pady=3)
+
+    refresh()
+
+def new_tab():
+    n = simpledialog.askstring("Новая памятка", "Название:", parent=root)
+    if n is None:
+        return
+    n = n.strip()
+    if not n:
+        messagebox.showinfo("Новая памятка", "Название не может быть пустым.", parent=root)
+        return
+    if n in data:
+        messagebox.showinfo("Новая памятка", f"Памятка «{n}» уже существует.", parent=root)
+        return
+    data[n] = []
+    make_tab(n)
+    nb.select(nb.index("end") - 1)
+    save()
+
+def rename_tab():
+    sel = nb.select()
+    if not sel:
+        return
+    old = nb.tab(sel, "text")
+    new = simpledialog.askstring("Переименовать", "Новое название:",
+                                 initialvalue=old, parent=root)
+    if new is None:
+        return
+    new = new.strip()
+    if not new or new == old:
+        return
+    if new in data:
+        messagebox.showinfo("Переименовать", f"Памятка «{new}» уже существует.", parent=root)
+        return
+    # сохраняем порядок вкладок в словаре
+    items = [(new, data[old]) if k == old else (k, v) for k, v in data.items()]
+    data.clear()
+    data.update(items)
+    nb.tab(sel, text=new)
+    save()
+
+def del_tab():
+    sel = nb.select()
+    if not sel:
+        return
+    # защищаем не имя "Правила", а последнюю оставшуюся вкладку
+    if len(nb.tabs()) <= 1:
+        messagebox.showinfo("Удаление", "Нельзя удалить последнюю памятку.", parent=root)
+        return
+    name = nb.tab(sel, "text")
+    if not messagebox.askyesno("Удалить", f"Удалить памятку «{name}»?", parent=root):
+        return
+    del data[name]
+    nb.forget(sel)
+    save()
+
+# --- создаём вкладки из данных ---
+for name in data:
+    make_tab(name)
+
+# --- нижняя панель ---
+bottom = tk.Frame(root, bg=BG)
+bottom.pack(fill="x", padx=8, pady=(0, 8))
+btn(bottom, "＋ Новая", new_tab).pack(side="left", expand=True, fill="x", padx=2)
+btn(bottom, "✎ Имя", rename_tab).pack(side="left", expand=True, fill="x", padx=2)
+btn(bottom, "－ Удалить", del_tab).pack(side="left", expand=True, fill="x", padx=2)
+
+root.mainloop()
