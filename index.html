@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dragnirs Generator 2.1.3 — Discord GOS</title>
+  <title>Dragnirs Generator 2.1.4 — Discord GOS</title>
   <style>
     :root {
       --cyan: #00d4c8;
@@ -332,10 +332,19 @@
     }
 
     .role-select-value {
-      color: #555;
+      color: var(--text, #555);
       display: flex;
       align-items: center;
+      font-weight: 650;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
+    .role-select-trigger.has-selection {
+      border-width: 2px;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--selected-role-color, #64748b) 22%, transparent);
+      background: color-mix(in srgb, var(--selected-role-color, #64748b) 17%, var(--card, #fff));
+    }
+    .role-select-trigger.has-selection .role-select-value { color: var(--text, #222); }
 
     .role-select-arrow {
       color: #999;
@@ -343,6 +352,7 @@
     }
 
     .role-select-dropdown {
+      color: #20252b;
       position: absolute;
       top: calc(100% + 4px);
       left: 0;
@@ -730,6 +740,10 @@
     body.theme-dark{--bg:#101820;--sidebar:#132b35;--card:#18252d;--text:#e8f1f5;--muted:#a8b7c0;--border:#30414b}
     body.theme-dark .template-card,body.theme-dark .v2-panel,body.theme-dark .v2-stat,body.theme-dark .v2-item,body.theme-dark .v2-output{background:#202f38;color:#e8f1f5;border-color:#3a4b55}
     body.theme-dark input,body.theme-dark textarea,body.theme-dark select{background:#14232b;color:#e8f1f5;border-color:#43545e}
+    body.theme-dark .role-select-trigger{background:#14232b;border-color:#43545e}
+    body.theme-dark .role-select-dropdown{background:#18252d;color:#e8f1f5;border-color:#43545e}
+    body.theme-dark .role-select-option:hover{background:#263b45}
+    body.theme-dark .role-select-manual{color:#c4d0d6;border-top-color:#43545e}
     body.theme-dark .v2-toolbar button,body.theme-dark .v2-item-actions button{background:#263842;color:#e8f1f5;border-color:#43545e}
     body.theme-dark .template-card p{color:#b4c1c8}
     body.theme-light{--bg:#eef2f6;--sidebar:#263746;--header:#101820;--card:#fff;--text:#17212b;--muted:#667482;--border:#d9e0e7}
@@ -739,19 +753,9 @@
     .field-hint{font-size:11px;color:var(--muted);margin-top:4px}
     @media(max-width:520px){.v2-grid{grid-template-columns:1fr}.v2-tools{flex-direction:column}.v2-tools input,.v2-tools select{width:100%}}
 
-    /* 2.1.2: persistent mobile navigation and editor history controls */
-    .mobile-dock{display:none}
+    /* 2.1.4: editor history controls; mobile bottom dock removed */
     .editor-history-tools{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
     .editor-history-tools button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:8px 12px;font-weight:600}
-    @media(max-width:768px){
-      body{padding-bottom:76px}
-      .main{padding-bottom:24px}
-      .mobile-dock{position:fixed;left:0;right:0;bottom:0;z-index:150;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(13,20,25,.97);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -5px 20px rgba(0,0,0,.2);backdrop-filter:blur(12px)}
-      .mobile-dock button{min-width:0;border:0;border-radius:9px;background:transparent;color:#eafafa;padding:8px 2px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}
-      .mobile-dock button span{font-size:18px;line-height:20px}
-      .mobile-dock button:active,.mobile-dock button.active{background:rgba(0,212,200,.22);color:#65fff5}
-      .header{z-index:160}
-    }
 
   </style>
 </head>
@@ -760,7 +764,7 @@
     <div class="header-left">
       <button class="menu-btn" id="menuBtn">☰</button>
       <div class="logo">G</div>
-      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.1.3</small></div>
+      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.1.4</small></div>
     </div>
     <div class="header-right">
       <div class="admin-badge">
@@ -975,19 +979,14 @@
           <div class="v2-panel"><h3>Оформление</h3><div class="form-group"><label class="form-label">Тема сайта</label><select id="themeSelect"><option value="teal">Бирюзовая</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div></div>
           <div class="v2-panel"><h3>Подключение ИИ</h3><div class="form-group"><label class="form-label">URL защищённого API-посредника</label><input id="aiEndpoint" type="url" placeholder="https://your-server.example/api/generate"></div><p class="v2-note">Сюда указывается адрес собственного backend-сервера. API-ключ хранится только на сервере, не в браузере.</p><button class="btn btn-secondary mt-2" id="saveAiEndpointBtn">Сохранить адрес</button></div>
           <div class="v2-panel"><h3>Резервная копия</h3><p class="v2-note">Экспортируются роли, история, пользовательские шаблоны, избранное, черновики и настройки сайта из этого браузера.</p><div class="btn-row mt-2"><button class="btn btn-primary" id="exportDataBtn">Экспортировать данные</button><button class="btn btn-secondary" id="importDataBtn">Импортировать данные</button><input id="importDataFile" type="file" accept="application/json" class="hidden"></div></div>
-          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.1.3</b></p><p class="v2-note">Версия 2.1.2: закреплённая мобильная панель, улучшенная вставка Discord ID, автосохранение редактора, история правок с отменой и повтором, быстрые действия и резервное копирование. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
+          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.1.4</b></p><p class="v2-note">Версия 2.1.4: убрана нижняя мобильная панель; поля тэгов и Discord ID принимают произвольный текст; выбор роли подсвечивается её цветом, в том числе в тёмной теме. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
         </div>
       </div>
     </main>
   </div>
 
   <div class="toast" id="toast">Скопировано!</div>
-  <nav class="mobile-dock" aria-label="Быстрая навигация">
-    <button type="button" data-dock-page="templates"><span>▤</span>Шаблоны</button>
-    <button type="button" data-dock-page="editor"><span>✍️</span>Редактор</button>
-    <button type="button" data-dock-page="mentions"><span>＠</span>Роли</button>
-    <button type="button" data-dock-page="history"><span>◷</span>История</button>
-  </nav>
+
 
   <script>
     // ========== DATA ==========
@@ -998,7 +997,7 @@
         desc: "Человек отстоял срок, но не передал пост. Открываем заявления",
         fields: [
           { key: "greeting", label: "Приветствие", default: "Уважаемые игроки, приветствую вас!" },
-          { key: "person", label: "ID человека (только цифры)", default: "", type: "user_id" },
+          { key: "person", label: "Тэг / ник человека или Discord ID", default: "", type: "user_id" },
           { key: "old_role", label: "Его старая роль/пост", default: "" },
           { key: "wish", label: "Пожелание старому", default: "Желаем успехов в дальнейшем." },
           { key: "open_text", label: "Текст про открытие заявок", default: "Открыты заявления на пост" },
@@ -1023,10 +1022,10 @@
         desc: "Человек отстоял срок и передал пост новому лидеру",
         fields: [
           { key: "greeting", label: "Приветствие", default: "Доброго времени суток, уважаемые граждане!" },
-          { key: "old_person", label: "ID человека (только цифры)", default: "", type: "user_id" },
+          { key: "old_person", label: "Тэг / ник человека или Discord ID", default: "", type: "user_id" },
           { key: "old_role", label: "Его старая роль (опционально)", default: "" },
           { key: "new_role", label: "Название / роль нового поста", default: "" },
-          { key: "new_person", label: "ID нового лидера (только цифры)", default: "", type: "user_id" },
+          { key: "new_person", label: "Тэг / ник нового лидера или Discord ID", default: "", type: "user_id" },
           { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "" }
         ],
         template: `{greeting}
@@ -1048,7 +1047,7 @@
         fields: [
           { key: "greeting", label: "Приветствие", default: "Приветствую, Уважаемые граждане!" },
           { key: "role", label: "Роль / пост", default: "" },
-          { key: "person", label: "ID человека (только цифры)", default: "", type: "user_id" },
+          { key: "person", label: "Тэг / ник человека или Discord ID", default: "", type: "user_id" },
           { key: "wish", label: "Пожелание", default: "Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!" },
           { key: "freeze", label: "Заморозка", default: "Фракция заморожена на 24 часа" }
         ],
@@ -1066,7 +1065,7 @@
         desc: "Только информация, что человек отстоял срок (без заявок и передачи)",
         fields: [
           { key: "greeting", label: "Приветствие", default: "Уважаемые игроки, приветствую вас!" },
-          { key: "person", label: "ID человека (только цифры)", default: "", type: "user_id" },
+          { key: "person", label: "Тэг / ник человека или Discord ID", default: "", type: "user_id" },
           { key: "action", label: "Что сделал", default: "успешно отстоял первый срок и переведен на второй." },
           { key: "wish", label: "Пожелание", default: "Желаем успехов на новом сроке!" },
           { key: "freeze", label: "Заморозка (можно оставить пустым)", default: "Фракция заморожена на 24 часа." }
@@ -1097,7 +1096,7 @@
         name: "Снятие с поста",
         desc: "Человек снят с поста + открытие заявок",
         fields: [
-          { key: "person", label: "ID человека (только цифры)", default: "", type: "user_id" },
+          { key: "person", label: "Тэг / ник человека или Discord ID", default: "", type: "user_id" },
           { key: "role", label: "Роль / пост, с которого снят", default: "" },
           { key: "reason", label: "Причина снятия", default: "по собственному желанию" },
           { key: "chsl", label: "ЧСЛ (на сколько)", default: "1 месяц" },
@@ -1140,7 +1139,7 @@
         fields: [
           {key:'greeting',label:'Приветствие',default:'Уважаемые игроки, приветствую вас!'},
           {key:'leader_role',label:'Роль лидера',default:'<@&1177673463197077515>'},
-          {key:'leader_tag',label:'ID человека (только цифры)',default:'',type:'user_id'},
+          {key:'leader_tag',label:'Тэг / ник человека или Discord ID',default:'',type:'user_id'},
           {key:'wish',label:'Пожелание',default:'Желаем успехов на новом сроке!'},
           {key:'freeze',label:'Текст заморозки',default:'Фракция заморожена на 24 часа.'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
@@ -1152,7 +1151,7 @@
         name: 'Отстоял срок · открытие заявлений',
         desc: 'Лидер завершил срок, открываются заявления на его пост',
         fields: [
-          {key:'leader_tag',label:'ID человека (только цифры)',default:'',type:'user_id'},
+          {key:'leader_tag',label:'Тэг / ник человека или Discord ID',default:'',type:'user_id'},
           {key:'role',label:'Роль / пост',default:'<@&1177673468532244490>'},
           {key:'link',label:'Ссылка на заявления',default:'https://discord.com/channels/1177672132914847775/1577752093849166026'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
@@ -1164,7 +1163,7 @@
         name: 'Снят с поста',
         desc: 'Снятие по собственному желанию с указанием ЧСЛ и ссылки на заявления',
         fields: [
-          {key:'leader_tag',label:'ID человека (только цифры)',default:'',type:'user_id'},
+          {key:'leader_tag',label:'Тэг / ник человека или Discord ID',default:'',type:'user_id'},
           {key:'role',label:'Роль / пост',default:'<@&1177673465885622353>'},
           {key:'reason',label:'Причина снятия',default:'по собственному желанию'},
           {key:'chsl',label:'Срок ЧСЛ',default:'1 месяц'},
@@ -1179,9 +1178,9 @@
         desc: 'Лидер переводится на администратора, новый лидер назначается по передаче',
         fields: [
           {key:'old_role',label:'Роль старого лидера',default:'<@&1177673470176411720>'},
-          {key:'old_leader',label:'ID старого лидера (только цифры)',default:'',type:'user_id'},
+          {key:'old_leader',label:'Тэг / ник старого лидера или Discord ID',default:'',type:'user_id'},
           {key:'new_role',label:'Роль нового лидера',default:'<@&1177673470176411720>'},
-          {key:'new_leader',label:'ID нового лидера (только цифры)',default:'',type:'user_id'},
+          {key:'new_leader',label:'Тэг / ник нового лидера или Discord ID',default:'',type:'user_id'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
         ],
         template: `**Доброго времени суток, уважаемые граждане! **\n\n* {old_role}  {old_leader} успешно отстоял свой срок и переводится на пост администратора!\n**Благодарим за вклад и работу**\n\n*Новым {new_role} по передаче и пройденной переаттестации становится - {new_leader} !*\n\n*Желаем ему успешного срока лидера. Поздравим его в общем чате!*\n\n{citizen_role}`
@@ -1192,7 +1191,7 @@
         desc: 'Назначение одного лидера по итогам обзвона',
         fields: [
           {key:'role',label:'Роль / пост',default:'<@&1177673467148124160>'},
-          {key:'leader',label:'ID нового лидера (только цифры)',default:'',type:'user_id'},
+          {key:'leader',label:'Тэг / ник нового лидера или Discord ID',default:'',type:'user_id'},
           {key:'wish',label:'Пожелание',default:'Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!'},
           {key:'freeze',label:'Текст заморозки',default:'Фракция заморожена на 24 часа'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
@@ -1205,9 +1204,9 @@
         desc: 'Одновременно назначаются новые лидеры на две роли после обзвона',
         fields: [
           {key:'role_one',label:'Первая роль',default:'<@&1177673468532244490>'},
-          {key:'leader_one',label:'ID первого нового лидера (только цифры)',default:'',type:'user_id'},
+          {key:'leader_one',label:'Тэг / ник первого лидера или Discord ID',default:'',type:'user_id'},
           {key:'role_two',label:'Вторая роль',default:'<@&1177673469157199965>'},
-          {key:'leader_two',label:'ID второго нового лидера (только цифры)',default:'',type:'user_id'},
+          {key:'leader_two',label:'Тэг / ник второго лидера или Discord ID',default:'',type:'user_id'},
           {key:'wish',label:'Пожелание',default:'Желаем им успешного срока лидера. Вы можете поздравить их в общем чате!'},
           {key:'freeze',label:'Текст заморозки',default:'Фракции заморожены на 24 часа'},
           {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
@@ -1227,7 +1226,7 @@
     ];
     function makeOpgTemplate(opg, kind) {
       const common = [
-        { key: 'leader', label: 'ID лидера (только цифры)', default: '', type: 'user_id' },
+        { key: 'leader', label: 'Тэг / ник лидера или Discord ID', default: '', type: 'user_id' },
         { key: 'nickname', label: 'Игровой ник лидера', default: '' }
       ];
       const linkFields = [
@@ -1397,12 +1396,12 @@
 
         let inputHtml = "";
         if (f.type === "user_id") {
-          inputHtml = `<input type="text" inputmode="numeric" pattern="[0-9]*" id="field_${f.key}" value="${escapeHtml(fieldValue)}" placeholder="Введи Discord ID — будет создано <@ID>" />`;
+          inputHtml = `<input type="text" id="field_${f.key}" value="${escapeHtml(fieldValue)}" placeholder="Введи ник, тэг, текст или Discord ID" autocomplete="off" />`;
         } else if (isMentionField) {
           inputHtml = `
             <div class="role-select-wrap" id="wrap_${f.key}">
               <div class="role-select-trigger" id="trigger_${f.key}">
-                <span class="role-select-value" id="value_${f.key}">Нажми, чтобы выбрать роль...</span>
+                <span class="role-select-value" id="value_${f.key}">${(() => { const selected = savedMentions.find(m => getMentionValue(m) === fieldValue); return selected ? `<span class="role-dot" style="background:${selected.color};width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:7px;flex-shrink:0"></span>${escapeHtml(selected.text)}` : (fieldValue ? escapeHtml(fieldValue) : 'Нажми, чтобы выбрать роль...'); })()}</span>
                 <span class="role-select-arrow">▾</span>
               </div>
               <div class="role-select-dropdown hidden" id="dropdown_${f.key}">
@@ -1433,22 +1432,6 @@
         `;
         container.appendChild(div);
 
-        // Поле ID принимает как чистый ID, так и скопированный текст/упоминание Discord.
-        if (f.type === "user_id") {
-          const userInput = div.querySelector(`#field_${CSS.escape(f.key)}`);
-          userInput.addEventListener("paste", (event) => {
-            const pasted = (event.clipboardData || window.clipboardData)?.getData("text") || "";
-            if (!pasted) return;
-            event.preventDefault();
-            const mentionMatch = pasted.match(/<@!?(\d{5,25})>/);
-            const urlMatch = pasted.match(/(?:discord\.com\/users\/|discordapp\.com\/users\/)(\d{5,25})/i);
-            const digitGroups = pasted.match(/\d{5,25}/g) || [];
-            const extractedId = mentionMatch?.[1] || urlMatch?.[1] || (digitGroups.length === 1 ? digitGroups[0] : "");
-            userInput.value = extractedId;
-            if (!extractedId) showToast("Не удалось определить один ID — вставь его отдельно");
-            userInput.dispatchEvent(new Event("input", { bubbles: true }));
-          });
-        }
       });
 
       // Bind dropdown events
@@ -1486,7 +1469,11 @@
           const m = savedMentions[+opt.dataset.index];
           const val = getMentionValue(m);
           input.value = val;
-          valueEl.innerHTML = `<span class="role-dot" style="background:${m.color};width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:6px;"></span>${escapeHtml(m.text)}`;
+          valueEl.innerHTML = `<span class="role-dot" style="background:${m.color};width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:7px;flex-shrink:0"></span>${escapeHtml(m.text)}`;
+          const trigger = document.getElementById(`trigger_${field}`);
+          trigger.classList.add('has-selection');
+          trigger.style.setProperty('--selected-role-color', m.color || '#64748b');
+          trigger.style.borderColor = m.color || '#64748b';
           dropdown.classList.add("hidden");
         });
       });
@@ -1534,13 +1521,6 @@
 
         const val = (input.value || "").trim();
         const isRequired = requiredKeys.includes(f.key);
-        if(f.type==='user_id' && val && !/^\d+$/.test(val)){
-          errors.push(f.label+' — нужен только цифровой Discord ID');
-          input.classList.add('field-error');
-          const msg=document.createElement('div');msg.className='error-msg';msg.textContent='Введи только цифры Discord ID';input.parentElement.appendChild(msg);
-          return;
-        }
-
         // Для ролей проверяем и скрытое поле, и видимый триггер
         if (isRequired && !val) {
           errors.push(f.label);
@@ -1576,7 +1556,7 @@
         let val = (document.getElementById(`field_${f.key}`)?.value || "").trim();
         if (f.type === "user_id") {
           val = val.trim();
-          val = val ? `<@${val}>` : "";
+          if (/^\d{5,25}$/.test(val)) val = `<@${val}>`;
         }
         text = text.replaceAll(`{${f.key}}`, val);
       });
@@ -1804,18 +1784,6 @@
     const safeText = value => String(value ?? '');
     function saveUserTemplates(){ localStorage.setItem(V2_KEYS.templates, JSON.stringify(userTemplates)); }
     function showV2Page(id){ showPage(id); if(id==='history') renderHistory(); if(id==='templates') renderTemplates(); if(id==='custom') renderSavedTemplates(); }
-    document.querySelectorAll('[data-dock-page]').forEach(btn=>btn.addEventListener('click',()=>{
-      const page=btn.dataset.dockPage;
-      if(page==='mentions')renderMentions();
-      showV2Page(page);
-      document.querySelectorAll('[data-dock-page]').forEach(b=>b.classList.toggle('active',b===btn));
-    }));
-    const dockObserver=new MutationObserver(()=>{
-      const active=document.querySelector('.nav-item.active')?.dataset.page;
-      document.querySelectorAll('[data-dock-page]').forEach(b=>b.classList.toggle('active',b.dataset.dockPage===active));
-    });
-    const sidebarForDock=document.getElementById('sidebar'); if(sidebarForDock)dockObserver.observe(sidebarForDock,{subtree:true,attributes:true,attributeFilter:['class']});
-
     document.querySelectorAll('.nav-item[data-page="editor"],.nav-item[data-page="ai"],.nav-item[data-page="settings"]').forEach(item=>item.addEventListener('click',()=>showV2Page(item.dataset.page)));
 
     // Extend template catalog while keeping every original built-in template intact.
@@ -1923,8 +1891,8 @@
 
     // Backup and restore
     document.getElementById('exportDataBtn')?.addEventListener('click',()=>{
-      const payload={version:'2.1.3',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,editorDraft:localStorage.getItem('dragnirs_editor_draft')||'',theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
-      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-2.1.3-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
+      const payload={version:'2.1.4',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,editorDraft:localStorage.getItem('dragnirs_editor_draft')||'',theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-2.1.4-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
     });
     document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataFile').click());
     document.getElementById('importDataFile')?.addEventListener('change',async e=>{
@@ -1941,4 +1909,4 @@
 
   </script>
 </body>
-  </html>
+          </html>
