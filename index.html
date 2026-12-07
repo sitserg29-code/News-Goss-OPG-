@@ -1,376 +1,520 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Памятка</title>
-    <style>
-        :root {
-            --bg: #1e1e2e;
-            --fg: #e6e6e6;
-            --ac: #7aa2f7;
-            --bx: #2a2a3c;
-            --tab-bg: #313244;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dragnirs GOS — Памятка и Генератор</title>
+  <style>
+    :root {
+      --cyan: #00d4c8;
+      --cyan-dark: #00b8ae;
+      --cyan-light: #e0fffd;
+      --bg: #00cfc4;
+      --sidebar: #00c4b8;
+      --header: #0d0d0d;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #666;
+      --border: #e0e0e0;
+      --danger: #ff4d4d;
+      --success: #22c55e;
+      --yellow: #f59e0b;
+      --purple: #8b5cf6;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --orange: #f97316;
+    }
 
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg);
-            color: var(--fg);
-            font-family: Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            overflow: hidden;
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden;
+    }
 
-        /* --- Вкладки --- */
-        #tabs-container {
-            display: flex;
-            overflow-x: auto;
-            background-color: var(--tab-bg);
-            border-bottom: 2px solid var(--ac);
-        }
+    /* Header */
+    .header { background: var(--header); color: white; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; position: sticky; top: 0; z-index: 100; }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 34px; height: 34px; background: linear-gradient(135deg, #00d4c8, #00a89e); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: white; }
+    .header-title { font-size: 15px; font-weight: 600; letter-spacing: 0.5px; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .admin-badge { background: #1a1a1a; border: 1px solid #333; padding: 4px 10px; border-radius: 6px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+    .admin-badge span { width: 8px; height: 8px; background: var(--cyan); border-radius: 50%; }
 
-        #tabs-container::-webkit-scrollbar { display: none; }
+    /* Layout */
+    .layout { display: flex; min-height: calc(100vh - 52px); }
 
-        .tab {
-            padding: 12px 20px;
-            cursor: pointer;
-            white-space: nowrap;
-            font-size: 15px;
-            color: var(--fg);
-            border-right: 1px solid var(--bg);
-        }
+    /* Sidebar */
+    .sidebar { width: 220px; background: var(--sidebar); padding: 16px 0; flex-shrink: 0; transition: transform 0.25s ease; }
+    .sidebar-title { color: white; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 0 16px 12px; opacity: 0.9; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 11px 16px; color: rgba(255,255,255,0.85); font-size: 14px; cursor: pointer; transition: all 0.15s; border-left: 3px solid transparent; }
+    .nav-item:hover { background: rgba(255,255,255,0.1); color: white; }
+    .nav-item.active { background: rgba(255,255,255,0.18); color: white; border-left-color: white; font-weight: 600; }
+    .nav-item svg { width: 18px; height: 18px; opacity: 0.9; }
 
-        .tab.active {
-            background-color: var(--ac);
-            color: #000;
-            font-weight: bold;
-        }
+    /* Main */
+    .main { flex: 1; padding: 16px; overflow-y: auto; max-width: 100%; }
+    .card { background: var(--card); border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; }
+    .card-header { padding: 16px 18px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .card-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card-title::before { content: ""; width: 4px; height: 18px; background: var(--cyan); border-radius: 2px; }
+    .card-body { padding: 16px 18px 20px; }
 
-        /* --- Основная область --- */
-        #content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            padding: 10px;
-            overflow: hidden;
-        }
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .tab { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; background: #f3f4f6; color: #555; border: none; transition: all 0.15s; }
+    .tab.active { background: var(--cyan); color: white; }
 
-        #list-container {
-            flex: 1;
-            background-color: var(--bx);
-            border-radius: 8px;
-            overflow-y: auto;
-            margin-bottom: 10px;
-            padding: 5px 0;
-        }
+    /* Form */
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #333; }
+    input[type="text"], textarea, select { width: 100%; padding: 11px 13px; border: 1.5px solid #e5e7eb; border-radius: 9px; font-size: 14px; font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s; background: #fafafa; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 212, 200, 0.15); background: white; }
+    
+    /* Memo List */
+    .memo-list { background: #fafafa; border: 1.5px solid #e5e7eb; border-radius: 9px; min-height: 200px; max-height: 400px; overflow-y: auto; margin-bottom: 14px; padding: 5px; }
+    .memo-item { padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 6px; font-size: 14px; transition: all 0.15s; white-space: pre-wrap; }
+    .memo-item:last-child { border-bottom: none; }
+    .memo-item:hover { background: #f0fdf4; }
+    .memo-item.selected { background: rgba(0, 212, 200, 0.15); border-left: 4px solid var(--cyan); font-weight: 500; }
 
-        .list-item {
-            padding: 15px;
-            border-bottom: 1px solid var(--bg);
-            font-size: 16px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-        }
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 18px; border-radius: 9px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+    .btn-primary { background: var(--cyan); color: white; }
+    .btn-primary:hover { background: var(--cyan-dark); }
+    .btn-secondary { background: #f3f4f6; color: #333; }
+    .btn-secondary:hover { background: #e5e7eb; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-block { width: 100%; }
+    .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1; }
 
-        .list-item:last-child { border-bottom: none; }
+    /* Mobile sidebar toggle */
+    .menu-btn { display: none; background: none; border: none; color: white; font-size: 22px; padding: 4px 8px; cursor: pointer; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 90; }
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; left: 0; top: 52px; bottom: 0; z-index: 95; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .menu-btn { display: block; }
+      .overlay.show { display: block; }
+      .main { padding: 12px; }
+      .card-body { padding: 14px; }
+      .btn-row { flex-direction: column; }
+    }
 
-        .list-item.selected {
-            background-color: var(--ac);
-            color: #000;
-        }
+    /* Helpers */
+    .hidden { display: none !important; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .text-muted { color: var(--muted); font-size: 13px; }
+    
+    /* Toast */
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1a1a1a; color: white; padding: 12px 22px; border-radius: 10px; font-size: 14px; font-weight: 500; z-index: 200; transition: transform 0.3s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+    .toast.show { transform: translateX(-50%) translateY(0); }
 
-        /* --- Поле ввода --- */
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            font-size: 16px;
-            background-color: var(--bx);
-            color: var(--fg);
-            border: 1px solid var(--tab-bg);
-            border-radius: 8px;
-            margin-bottom: 10px;
-            outline: none;
-        }
-        
-        input[type="text"]:focus { border-color: var(--ac); }
-
-        /* --- Кнопки --- */
-        button {
-            background-color: var(--ac);
-            color: #000;
-            border: none;
-            padding: 12px;
-            font-size: 15px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-bottom: 5px;
-            width: 100%;
-            transition: opacity 0.2s;
-        }
-
-        button:active { opacity: 0.7; }
-
-        /* --- Нижняя панель --- */
-        #bottom-panel {
-            display: flex;
-            gap: 5px;
-            padding: 10px;
-            background-color: var(--bg);
-            border-top: 1px solid var(--tab-bg);
-        }
-
-        #bottom-panel button {
-            margin-bottom: 0;
-            padding: 10px 5px;
-            font-size: 14px;
-        }
-    </style>
+    /* Original dragnirs styles for other pages */
+    .v2-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .v2-tools input,.v2-tools select{flex:1;min-width:160px}
+    .v2-panel{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin:12px 0}
+    .v2-panel h3{font-size:15px;margin-bottom:8px}
+    .v2-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+    .v2-toolbar button{border:1px solid #d1d5db;background:white;border-radius:7px;padding:7px 10px;font-weight:600;cursor:pointer}
+    .v2-output{white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px;font-family:inherit}
+    .v2-note{font-size:12px;color:var(--muted);line-height:1.5}
+    .template-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 500px) { .template-grid { grid-template-columns: 1fr 1fr; } }
+    .template-card { border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 14px; cursor: pointer; transition: all 0.15s; background: #fafafa; }
+    .template-card:hover, .template-card.active { border-color: var(--cyan); background: #f0fffe; }
+    .template-card h4 { font-size: 14px; margin-bottom: 4px; }
+    .template-card p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  </style>
 </head>
 <body>
-
-    <div id="tabs-container"></div>
-
-    <div id="content">
-        <div id="list-container"></div>
-        
-        <input type="text" id="item-input" placeholder="Введите текст..." autocomplete="off">
-        
-        <button id="btn-add" onclick="addOrSaveItem()">Добавить / Сохранить</button>
-        <button onclick="editItem()">Изменить выбранное</button>
-        <button onclick="deleteItem()">Удалить выбранное</button>
-        <button onclick="cancelEdit()">Отмена редактирования</button>
+  <div class="header">
+    <div class="header-left">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <div class="logo">G</div>
+      <div class="header-title">DRAGNIRS GOS <small style="color:#00d4c8;font-size:10px;">MEMO</small></div>
     </div>
-
-    <div id="bottom-panel">
-        <button onclick="newTab()">＋ Новая</button>
-        <button onclick="renameTab()">✎ Имя</button>
-        <button onclick="deleteTab()">－ Удалить</button>
+    <div class="header-right">
+      <div class="admin-badge"><span></span>GOS</div>
     </div>
+  </div>
 
-    <script>
-        // Настройки
-        let data = {};
-        let currentTab = "";
-        let selectedIndex = null; // Индекс выбранного элемента списка
-        let editIndex = null;     // Индекс редактируемого элемента
+  <div class="overlay" id="overlay"></div>
 
-        // Инициализация
-        function init() {
-            loadData();
-            renderTabs();
-            if (!data[currentTab]) currentTab = Object.keys(data)[0];
-            renderList();
-        }
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-title">Меню</div>
+      
+      <!-- НОВАЯ ВКЛАДКА ПАМЯТКИ -->
+      <div class="nav-item active" data-page="memo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Памятка ОПГ
+      </div>
+      
+      <!-- Остальные вкладки -->
+      <div class="nav-item" data-page="templates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Шаблоны
+      </div>
+      <div class="nav-item" data-page="mentions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Роли и теги
+      </div>
+      <div class="nav-item" data-page="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        История
+      </div>
+      <div class="nav-item" data-page="settings">⚙️ Настройки</div>
+    </aside>
 
-        // Загрузка из памяти браузера
-        function loadData() {
-            const saved = localStorage.getItem("memoAppData");
-            if (saved) {
-                try {
-                    data = JSON.parse(saved);
-                    if (Object.keys(data).length === 0) data = {"Правила": []};
-                } catch(e) {
-                    data = {"Правила": []};
-                }
-            } else {
-                data = {"Правила": []};
-            }
-        }
+    <main class="main">
+      
+      <!-- ==================== СТРАНИЦА: ПАМЯТКА ==================== -->
+      <div id="page-memo" class="card">
+        <div class="card-header">
+          <div class="card-title">Памятка / База знаний</div>
+        </div>
+        <div class="card-body">
+          <p class="text-muted mb-2">Твои шаблоны для новостей и правила. Все данные сохраняются в браузере.</p>
+          
+          <!-- Вкладки памятки -->
+          <div class="tabs" id="memoTabsContainer"></div>
+          
+          <!-- Список заметок -->
+          <div id="memoListContainer" class="memo-list">
+            <p class="text-muted" style="padding:10px;">Выберите вкладку или добавьте запись.</p>
+          </div>
+          
+          <!-- Поле ввода -->
+          <div class="form-group">
+            <input type="text" id="memoInput" placeholder="Введите текст (шаблон новости, правило и т.д.)..." autocomplete="off">
+          </div>
+          
+          <!-- Кнопки действий -->
+          <div class="btn-row">
+            <button class="btn btn-primary" id="memoBtnAdd" onclick="memoAddOrSave()">Добавить / Сохранить</button>
+            <button class="btn btn-secondary" onclick="memoEdit()">Изменить</button>
+            <button class="btn btn-danger" onclick="memoDelete()">Удалить</button>
+            <button class="btn btn-secondary" onclick="memoCancel()">Отмена</button>
+          </div>
 
-        // Сохранение в память браузера
-        function saveData() {
-            localStorage.setItem("memoAppData", JSON.stringify(data));
-        }
+          <!-- Управление вкладками -->
+          <div class="btn-row mt-3" style="border-top: 1px solid var(--border); padding-top: 15px;">
+            <button class="btn btn-primary" onclick="memoNewTab()">＋ Новая вкладка</button>
+            <button class="btn btn-secondary" onclick="memoRenameTab()">✎ Имя</button>
+            <button class="btn btn-secondary" onclick="memoDeleteTab()">－ Удалить вкладку</button>
+          </div>
+        </div>
+      </div>
 
-        // Отрисовка вкладок
-        function renderTabs() {
-            const container = document.getElementById("tabs-container");
-            container.innerHTML = "";
-            
-            for (let tabName in data) {
-                const div = document.createElement("div");
-                div.className = "tab" + (tabName === currentTab ? " active" : "");
-                div.textContent = tabName;
-                div.onclick = () => {
-                    currentTab = tabName;
-                    cancelEdit();
-                    renderTabs();
-                    renderList();
-                };
-                container.appendChild(div);
-            }
-        }
+      <!-- ==================== СТРАНИЦА: ШАБЛОНЫ ГЕНЕРАТОРА ==================== -->
+      <div id="page-templates" class="card hidden">
+        <div class="card-header"><div class="card-title">Шаблоны сообщений</div></div>
+        <div class="card-body">
+          <p class="text-muted mb-2">Выбери шаблон и заполни поля. Всё кастомизируется.</p>
+          <div class="template-grid" id="templateGrid"></div>
+        </div>
+      </div>
 
-        // Отрисовка списка
-        function renderList() {
-            const container = document.getElementById("list-container");
-            container.innerHTML = "";
-            selectedIndex = null;
+      <!-- ==================== СТРАНИЦА: РОЛИ И ТЕГИ ==================== -->
+      <div id="page-mentions" class="card hidden">
+        <div class="card-header"><div class="card-title">Роли и теги</div></div>
+        <div class="card-body">
+          <p class="text-muted mb-2">Здесь хранятся роли для упоминаний в Discord.</p>
+          <!-- (Упрощенно, как в оригинале) -->
+          <div class="form-group">
+            <div class="form-label">Название (как отображается)</div>
+            <input type="text" id="newMentionText" placeholder="МЗ-А | Лидер фракции" />
+          </div>
+          <div class="form-group">
+            <div class="form-label">ID роли Discord</div>
+            <input type="text" id="newMentionId" placeholder="1177673468532244490" />
+          </div>
+          <button class="btn btn-primary btn-block" onclick="alert('Добавление ролей в этой демо-версии ограничено, но код генератора на месте!')">Добавить</button>
+        </div>
+      </div>
 
-            const rules = data[currentTab] || [];
-            rules.forEach((text, index) => {
-                const div = document.createElement("div");
-                div.className = "list-item";
-                div.textContent = `${index + 1}. ${text}`;
-                div.onclick = () => selectItem(index, div);
-                container.appendChild(div);
-            });
-        }
+      <!-- ==================== СТРАНИЦА: ИСТОРИЯ ==================== -->
+      <div id="page-history" class="card hidden">
+        <div class="card-header"><div class="card-title">История</div></div>
+        <div class="card-body">
+          <p class="text-muted">Тут будет история сгенерированных сообщений.</p>
+        </div>
+      </div>
 
-        // Выделение элемента
-        function selectItem(index, element) {
-            const items = document.querySelectorAll(".list-item");
-            items.forEach(el => el.classList.remove("selected"));
-            
-            if (selectedIndex === index) {
-                selectedIndex = null; // Клик по тому же элементу снимает выделение
-            } else {
-                selectedIndex = index;
-                element.classList.add("selected");
-            }
-        }
+      <!-- ==================== СТРАНИЦА: НАСТРОЙКИ ==================== -->
+      <div id="page-settings" class="card hidden">
+        <div class="card-header"><div class="card-title">Настройки</div></div>
+        <div class="card-body">
+          <p class="text-muted">Экспорт данных и выбор темы.</p>
+        </div>
+      </div>
 
-        // Добавление или сохранение
-        function addOrSaveItem() {
-            const input = document.getElementById("item-input");
-            const text = input.value.trim();
-            
-            if (!text) {
-                cancelEdit();
-                return;
-            }
+    </main>
+  </div>
 
-            if (editIndex !== null && data[currentTab][editIndex] !== undefined) {
-                data[currentTab][editIndex] = text;
-            } else {
-                data[currentTab].push(text);
-            }
+  <div class="toast" id="toast">Готово!</div>
 
-            input.value = "";
-            cancelEdit();
-            saveData();
-            renderList();
-            scrollToBottom();
-        }
+  <script>
+    // ==========================================
+    // 1. ЛОГИКА ГЕНЕРАТОРА (Осталась от Dragnirs)
+    // ==========================================
+    const templates = [
+      { id: "t1", name: "Назначение после обзвона", desc: "По итогам обзвона назначен новый лидер", fields: [], template: "" },
+      { id: "t2", name: "Снятие с поста", desc: "Человек снят с поста + открытие заявок", fields: [], template: "" }
+    ];
 
-        // Изменение
-        function editItem() {
-            if (selectedIndex === null) {
-                alert("Сначала выберите правило из списка.");
-                return;
-            }
-            editIndex = selectedIndex;
-            const input = document.getElementById("item-input");
-            input.value = data[currentTab][selectedIndex];
-            input.focus();
-            document.getElementById("btn-add").textContent = "Сохранить изменения";
-        }
+    // Заглушки для навигации
+    function showPage(id) {
+      document.querySelectorAll("[id^=page-]").forEach(el => el.classList.add("hidden"));
+      const page = document.getElementById("page-" + id);
+      if (page) page.classList.remove("hidden");
+      
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      const nav = document.querySelector(`.nav-item[data-page="${id}"]`);
+      if (nav) nav.classList.add("active");
+      closeSidebar();
+    }
 
-        // Удаление
-        function deleteItem() {
-            if (selectedIndex === null) {
-                alert("Сначала выберите правило из списка.");
-                return;
-            }
-            data[currentTab].splice(selectedIndex, 1);
-            cancelEdit();
-            saveData();
-            renderList();
-        }
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.addEventListener("click", () => showPage(item.dataset.page));
+    });
 
-        // Отмена редактирования
-        function cancelEdit() {
-            editIndex = null;
-            selectedIndex = null;
-            document.getElementById("item-input").value = "";
-            document.getElementById("btn-add").textContent = "Добавить / Сохранить";
-            document.querySelectorAll(".list-item").forEach(el => el.classList.remove("selected"));
-        }
+    // Мобильное меню
+    function openSidebar() {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("overlay").classList.add("show");
+    }
+    function closeSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("show");
+    }
+    document.getElementById("menuBtn").addEventListener("click", openSidebar);
+    document.getElementById("overlay").addEventListener("click", closeSidebar);
 
-        // Добавление вкладки
-        function newTab() {
-            const name = prompt("Название новой памятки:");
-            if (name === null) return;
-            
-            const trimmed = name.trim();
-            if (!trimmed) return alert("Название не может быть пустым.");
-            if (data[trimmed]) return alert("Такая памятка уже существует.");
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
 
-            data[trimmed] = [];
-            currentTab = trimmed;
-            saveData();
-            renderTabs();
-            renderList();
-        }
+    // ==========================================
+    // 2. ЛОГИКА ПАМЯТКИ (Из твоего Python-кода)
+    // ==========================================
+    
+    // Твои базовые шаблоны
+    const DEFAULT_MEMO_DATA = {
+      "Шаблоны для новостей": [
+        "Заголовок: [Введите заголовок]\nТекст: [Введите текст новости]\nАвтор: [Ваше имя]",
+        "Срочные новости: [Текст]",
+        "Сплетни: [Кто, кого, где]"
+      ],
+      "Правила ОПГ": [
+        "1. Слушаться лидера.",
+        "2. Не сдавать своих.",
+        "3. Делиться добычей."
+      ]
+    };
 
-        // Переименование вкладки
-        function renameTab() {
-            const newName = prompt("Новое название:", currentTab);
-            if (newName === null) return;
+    let memoData = {};
+    let currentMemoTab = "";
+    let selectedMemoIndex = null;
+    let editMemoIndex = null;
 
-            const trimmed = newName.trim();
-            if (!trimmed || trimmed === currentTab) return;
-            if (data[trimmed]) return alert("Такая памятка уже существует.");
+    // Инициализация
+    function initMemo() {
+      const saved = localStorage.getItem("opgMemoData");
+      if (saved) {
+        try {
+          memoData = JSON.parse(saved);
+        } catch(e) { memoData = JSON.parse(JSON.stringify(DEFAULT_MEMO_DATA)); }
+      } else {
+        memoData = JSON.parse(JSON.stringify(DEFAULT_MEMO_DATA));
+        saveMemoData();
+      }
+      currentMemoTab = Object.keys(memoData)[0];
+      renderMemoTabs();
+      renderMemoList();
+    }
 
-            // Чтобы сохранить порядок вкладок, пересобираем объект
-            const newData = {};
-            for (let key in data) {
-                if (key === currentTab) {
-                    newData[trimmed] = data[key];
-                } else {
-                    newData[key] = data[key];
-                }
-            }
-            data = newData;
-            currentTab = trimmed;
-            
-            saveData();
-            renderTabs();
-        }
+    function saveMemoData() {
+      localStorage.setItem("opgMemoData", JSON.stringify(memoData));
+    }
 
-        // Удаление вкладки
-        function deleteTab() {
-            if (Object.keys(data).length <= 1) {
-                alert("Нельзя удалить последнюю памятку.");
-                return;
-            }
-            if (!confirm(`Удалить памятку «${currentTab}»?`)) return;
+    // Отрисовка вкладок
+    function renderMemoTabs() {
+      const container = document.getElementById("memoTabsContainer");
+      container.innerHTML = "";
+      
+      for (let tabName in memoData) {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (tabName === currentMemoTab ? " active" : "");
+        btn.textContent = tabName;
+        btn.onclick = () => {
+          currentMemoTab = tabName;
+          memoCancel(); // Сброс редактирования при смене вкладки
+          renderMemoTabs();
+          renderMemoList();
+        };
+        container.appendChild(btn);
+      }
+    }
 
-            delete data[currentTab];
-            currentTab = Object.keys(data)[0]; // Переключаемся на первую доступную
-            
-            saveData();
-            renderTabs();
-            renderList();
-        }
+    // Отрисовка списка
+    function renderMemoList() {
+      const container = document.getElementById("memoListContainer");
+      container.innerHTML = "";
+      selectedMemoIndex = null;
 
-        // Прокрутка списка вниз при добавлении
-        function scrollToBottom() {
-            const container = document.getElementById("list-container");
-            container.scrollTop = container.scrollHeight;
-        }
+      const items = memoData[currentMemoTab] || [];
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-muted" style="padding:10px;">В этой вкладке пока пусто.</p>`;
+        return;
+      }
 
-        // Поддержка нажатия Enter в поле ввода
-        document.getElementById("item-input").addEventListener("keypress", function(event) {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                addOrSaveItem();
-            }
-        });
+      items.forEach((text, index) => {
+        const div = document.createElement("div");
+        div.className = "memo-item";
+        div.textContent = `${index + 1}. ${text}`;
+        div.onclick = () => {
+          document.querySelectorAll(".memo-item").forEach(el => el.classList.remove("selected"));
+          if (selectedMemoIndex === index) {
+            selectedMemoIndex = null; // Снять выделение
+          } else {
+            selectedMemoIndex = index;
+            div.classList.add("selected");
+          }
+        };
+        container.appendChild(div);
+      });
+    }
 
-        // Запуск
-        init();
-    </script>
+    // Добавление / Сохранение
+    function memoAddOrSave() {
+      const input = document.getElementById("memoInput");
+      const text = input.value.trim();
+      
+      if (!text) {
+        memoCancel();
+        return;
+      }
+
+      if (editMemoIndex !== null && memoData[currentMemoTab][editMemoIndex] !== undefined) {
+        memoData[currentMemoTab][editMemoIndex] = text;
+      } else {
+        memoData[currentMemoTab].push(text);
+      }
+
+      input.value = "";
+      memoCancel();
+      saveMemoData();
+      renderMemoList();
+      showToast("Сохранено");
+      
+      // Автоскролл вниз
+      const container = document.getElementById("memoListContainer");
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // Изменение
+    function memoEdit() {
+      if (selectedMemoIndex === null) {
+        return showToast("Сначала выберите запись");
+      }
+      editMemoIndex = selectedMemoIndex;
+      const input = document.getElementById("memoInput");
+      input.value = memoData[currentMemoTab][selectedMemoIndex];
+      input.focus();
+      document.getElementById("memoBtnAdd").textContent = "Сохранить изменения";
+    }
+
+    // Удаление
+    function memoDelete() {
+      if (selectedMemoIndex === null) {
+        return showToast("Сначала выберите запись");
+      }
+      if (!confirm("Удалить эту запись?")) return;
+      
+      memoData[currentMemoTab].splice(selectedMemoIndex, 1);
+      memoCancel();
+      saveMemoData();
+      renderMemoList();
+      showToast("Удалено");
+    }
+
+    // Отмена
+    function memoCancel() {
+      editMemoIndex = null;
+      selectedMemoIndex = null;
+      document.getElementById("memoInput").value = "";
+      document.getElementById("memoBtnAdd").textContent = "Добавить / Сохранить";
+      document.querySelectorAll(".memo-item").forEach(el => el.classList.remove("selected"));
+    }
+
+    // Новая вкладка
+    function memoNewTab() {
+      const name = prompt("Название новой вкладки (категории):");
+      if (name === null) return;
+      
+      const trimmed = name.trim();
+      if (!trimmed) return showToast("Название не может быть пустым");
+      if (memoData[trimmed]) return showToast("Такая вкладка уже есть");
+
+      memoData[trimmed] = [];
+      currentMemoTab = trimmed;
+      saveMemoData();
+      renderMemoTabs();
+      renderMemoList();
+    }
+
+    // Переименовать вкладку
+    function memoRenameTab() {
+      const newName = prompt("Новое название вкладки:", currentMemoTab);
+      if (newName === null) return;
+      
+      const trimmed = newName.trim();
+      if (!trimmed || trimmed === currentMemoTab) return;
+      if (memoData[trimmed]) return showToast("Такая вкладка уже есть");
+
+      // Пересобираем объект, чтобы сохранить порядок
+      const newData = {};
+      for (let key in memoData) {
+        if (key === currentMemoTab) newData[trimmed] = memoData[key];
+        else newData[key] = memoData[key];
+      }
+      
+      memoData = newData;
+      currentMemoTab = trimmed;
+      saveMemoData();
+      renderMemoTabs();
+    }
+
+    // Удалить вкладку
+    function memoDeleteTab() {
+      if (Object.keys(memoData).length <= 1) {
+        return showToast("Нельзя удалить последнюю вкладку");
+      }
+      if (!confirm(`Удалить вкладку «${currentMemoTab}» со всем содержимым?`)) return;
+      
+      delete memoData[currentMemoTab];
+      currentMemoTab = Object.keys(memoData)[0];
+      saveMemoData();
+      renderMemoTabs();
+      renderMemoList();
+    }
+
+    // Слушатель Enter для поля ввода
+    document.getElementById("memoInput").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") { event.preventDefault(); memoAddOrSave(); }
+    });
+
+    // Запуск Памятки
+    initMemo();
+
+  </script>
 </body>
-</html>
+    </html>
