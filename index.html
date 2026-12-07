@@ -1,186 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Памятка</title>
+    <style>
+        :root {
+            --bg: #1e1e2e;
+            --fg: #e6e6e6;
+            --ac: #7aa2f7;
+            --bx: #2a2a3c;
+            --tab-bg: #313244;
+        }
 
-import tkinter as tk
-from tkinter import ttk, simpledialog, messagebox
-import json
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-FILE = "memo.json"
-BG = "#1e1e2e"
-FG = "#e6e6e6"
-AC = "#7aa2f7"
-BX = "#2a2a3c"
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
 
-# --- загрузка данных ---
-try:
-    with open(FILE, encoding="utf-8") as f:
-        data = json.load(f)
-    if not isinstance(data, dict) or not data:
-        data = {"Правила": []}
-except Exception:
-    data = {"Правила": []}
+        /* --- Вкладки --- */
+        #tabs-container {
+            display: flex;
+            overflow-x: auto;
+            background-color: var(--tab-bg);
+            border-bottom: 2px solid var(--ac);
+        }
 
-def save():
-    with open(FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+        #tabs-container::-webkit-scrollbar { display: none; }
 
-root = tk.Tk()
-root.title("Памятка")
-root.configure(bg=BG)
-root.geometry("520x680")
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 15px;
+            color: var(--fg);
+            border-right: 1px solid var(--bg);
+        }
 
-st = ttk.Style()
-st.theme_use("default")
-st.configure("TNotebook", background=BG, borderwidth=0)
-st.configure("TNotebook.Tab", background="#313244",
-             foreground=FG, padding=10, font=("Arial", 13))
-st.map("TNotebook.Tab",
-       background=[("selected", AC)],
-       foreground=[("selected", "#000")])
+        .tab.active {
+            background-color: var(--ac);
+            color: #000;
+            font-weight: bold;
+        }
 
-nb = tk.Notebook(root, bg=BG, style="TNotebook")
-nb.pack(fill="both", expand=True, padx=8, pady=8)
+        /* --- Основная область --- */
+        #content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            overflow: hidden;
+        }
 
-def btn(p, t, c):
-    return tk.Button(p, text=t, command=c, font=("Arial", 14),
-                     bg=AC, fg="#000", relief="flat",
-                     activebackground="#5c8ae6", cursor="hand2")
+        #list-container {
+            flex: 1;
+            background-color: var(--bx);
+            border-radius: 8px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            padding: 5px 0;
+        }
 
-def make_tab(name):
-    rules = data[name]
-    fr = tk.Frame(nb, bg=BG)
-    nb.add(fr, text=name)
+        .list-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--bg);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
 
-    lb = tk.Listbox(fr, font=("Arial", 16), bg=BX, fg=FG,
-                    selectbackground=AC, selectforeground="#000",
-                    highlightthickness=0, activestyle="none")
-    lb.pack(fill="both", expand=True, padx=8, pady=8)
+        .list-item:last-child { border-bottom: none; }
 
-    e = tk.Entry(fr, font=("Arial", 16), bg=BX, fg=FG,
-                 insertbackground=FG, relief="flat")
-    e.pack(fill="x", padx=8, ipady=6)
+        .list-item.selected {
+            background-color: var(--ac);
+            color: #000;
+        }
 
-    edit = [None]  # индекс редактируемой строки (валидируется в add)
+        /* --- Поле ввода --- */
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            background-color: var(--bx);
+            color: var(--fg);
+            border: 1px solid var(--tab-bg);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        
+        input[type="text"]:focus { border-color: var(--ac); }
 
-    def refresh():
-        lb.delete(0, "end")
-        for i, t in enumerate(rules, 1):
-            lb.insert("end", f"{i}. {t}")
+        /* --- Кнопки --- */
+        button {
+            background-color: var(--ac);
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 5px;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
 
-    def add(_=None):
-        t = e.get().strip()
-        if not t:
-            # пустой Enter во время редактирования — сбрасываем режим,
-            # чтобы не перезаписать старую строку нечаянно
-            edit[0] = None
-            e.delete(0, "end")
-            return
-        if edit[0] is not None and 0 <= edit[0] < len(rules):
-            rules[edit[0]] = t
-        else:
-            rules.append(t)
-        edit[0] = None
-        e.delete(0, "end")
-        refresh()
-        save()
+        button:active { opacity: 0.7; }
 
-    def change(_=None):
-        s = lb.curselection()
-        if not s:
-            messagebox.showinfo("Изменение", "Выберите правило для изменения.", parent=root)
-            return
-        edit[0] = s[0]
-        e.delete(0, "end")
-        e.insert(0, rules[s[0]])
-        e.focus_set()
+        /* --- Нижняя панель --- */
+        #bottom-panel {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+            background-color: var(--bg);
+            border-top: 1px solid var(--tab-bg);
+        }
 
-    def delete(_=None):
-        s = lb.curselection()
-        if not s:
-            messagebox.showinfo("Удаление", "Выберите правило для удаления.", parent=root)
-            return
-        for i in reversed(s):
-            del rules[i]
-        edit[0] = None
-        e.delete(0, "end")
-        refresh()
-        save()
+        #bottom-panel button {
+            margin-bottom: 0;
+            padding: 10px 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
 
-    def cancel(_=None):
-        edit[0] = None
-        e.delete(0, "end")
+    <div id="tabs-container"></div>
 
-    e.bind("<Return>", add)
-    lb.bind("<Double-Button-1>", change)
-    lb.bind("<Delete>", delete)
+    <div id="content">
+        <div id="list-container"></div>
+        
+        <input type="text" id="item-input" placeholder="Введите текст..." autocomplete="off">
+        
+        <button id="btn-add" onclick="addOrSaveItem()">Добавить / Сохранить</button>
+        <button onclick="editItem()">Изменить выбранное</button>
+        <button onclick="deleteItem()">Удалить выбранное</button>
+        <button onclick="cancelEdit()">Отмена редактирования</button>
+    </div>
 
-    btn(fr, "Добавить / Сохранить", add).pack(fill="x", padx=8, pady=3)
-    btn(fr, "Изменить выбранное", change).pack(fill="x", padx=8, pady=3)
-    btn(fr, "Удалить выбранное", delete).pack(fill="x", padx=8, pady=3)
-    btn(fr, "Отмена редактирования", cancel).pack(fill="x", padx=8, pady=3)
+    <div id="bottom-panel">
+        <button onclick="newTab()">＋ Новая</button>
+        <button onclick="renameTab()">✎ Имя</button>
+        <button onclick="deleteTab()">－ Удалить</button>
+    </div>
 
-    refresh()
+    <script>
+        // Настройки
+        let data = {};
+        let currentTab = "";
+        let selectedIndex = null; // Индекс выбранного элемента списка
+        let editIndex = null;     // Индекс редактируемого элемента
 
-def new_tab():
-    n = simpledialog.askstring("Новая памятка", "Название:", parent=root)
-    if n is None:
-        return
-    n = n.strip()
-    if not n:
-        messagebox.showinfo("Новая памятка", "Название не может быть пустым.", parent=root)
-        return
-    if n in data:
-        messagebox.showinfo("Новая памятка", f"Памятка «{n}» уже существует.", parent=root)
-        return
-    data[n] = []
-    make_tab(n)
-    nb.select(nb.index("end") - 1)
-    save()
+        // Инициализация
+        function init() {
+            loadData();
+            renderTabs();
+            if (!data[currentTab]) currentTab = Object.keys(data)[0];
+            renderList();
+        }
 
-def rename_tab():
-    sel = nb.select()
-    if not sel:
-        return
-    old = nb.tab(sel, "text")
-    new = simpledialog.askstring("Переименовать", "Новое название:",
-                                 initialvalue=old, parent=root)
-    if new is None:
-        return
-    new = new.strip()
-    if not new or new == old:
-        return
-    if new in data:
-        messagebox.showinfo("Переименовать", f"Памятка «{new}» уже существует.", parent=root)
-        return
-    # сохраняем порядок вкладок в словаре
-    items = [(new, data[old]) if k == old else (k, v) for k, v in data.items()]
-    data.clear()
-    data.update(items)
-    nb.tab(sel, text=new)
-    save()
+        // Загрузка из памяти браузера
+        function loadData() {
+            const saved = localStorage.getItem("memoAppData");
+            if (saved) {
+                try {
+                    data = JSON.parse(saved);
+                    if (Object.keys(data).length === 0) data = {"Правила": []};
+                } catch(e) {
+                    data = {"Правила": []};
+                }
+            } else {
+                data = {"Правила": []};
+            }
+        }
 
-def del_tab():
-    sel = nb.select()
-    if not sel:
-        return
-    # защищаем не имя "Правила", а последнюю оставшуюся вкладку
-    if len(nb.tabs()) <= 1:
-        messagebox.showinfo("Удаление", "Нельзя удалить последнюю памятку.", parent=root)
-        return
-    name = nb.tab(sel, "text")
-    if not messagebox.askyesno("Удалить", f"Удалить памятку «{name}»?", parent=root):
-        return
-    del data[name]
-    nb.forget(sel)
-    save()
+        // Сохранение в память браузера
+        function saveData() {
+            localStorage.setItem("memoAppData", JSON.stringify(data));
+        }
 
-# --- создаём вкладки из данных ---
-for name in data:
-    make_tab(name)
+        // Отрисовка вкладок
+        function renderTabs() {
+            const container = document.getElementById("tabs-container");
+            container.innerHTML = "";
+            
+            for (let tabName in data) {
+                const div = document.createElement("div");
+                div.className = "tab" + (tabName === currentTab ? " active" : "");
+                div.textContent = tabName;
+                div.onclick = () => {
+                    currentTab = tabName;
+                    cancelEdit();
+                    renderTabs();
+                    renderList();
+                };
+                container.appendChild(div);
+            }
+        }
 
-# --- нижняя панель ---
-bottom = tk.Frame(root, bg=BG)
-bottom.pack(fill="x", padx=8, pady=(0, 8))
-btn(bottom, "＋ Новая", new_tab).pack(side="left", expand=True, fill="x", padx=2)
-btn(bottom, "✎ Имя", rename_tab).pack(side="left", expand=True, fill="x", padx=2)
-btn(bottom, "－ Удалить", del_tab).pack(side="left", expand=True, fill="x", padx=2)
+        // Отрисовка списка
+        function renderList() {
+            const container = document.getElementById("list-container");
+            container.innerHTML = "";
+            selectedIndex = null;
 
-root.mainloop()
+            const rules = data[currentTab] || [];
+            rules.forEach((text, index) => {
+                const div = document.createElement("div");
+                div.className = "list-item";
+                div.textContent = `${index + 1}. ${text}`;
+                div.onclick = () => selectItem(index, div);
+                container.appendChild(div);
+            });
+        }
+
+        // Выделение элемента
+        function selectItem(index, element) {
+            const items = document.querySelectorAll(".list-item");
+            items.forEach(el => el.classList.remove("selected"));
+            
+            if (selectedIndex === index) {
+                selectedIndex = null; // Клик по тому же элементу снимает выделение
+            } else {
+                selectedIndex = index;
+                element.classList.add("selected");
+            }
+        }
+
+        // Добавление или сохранение
+        function addOrSaveItem() {
+            const input = document.getElementById("item-input");
+            const text = input.value.trim();
+            
+            if (!text) {
+                cancelEdit();
+                return;
+            }
+
+            if (editIndex !== null && data[currentTab][editIndex] !== undefined) {
+                data[currentTab][editIndex] = text;
+            } else {
+                data[currentTab].push(text);
+            }
+
+            input.value = "";
+            cancelEdit();
+            saveData();
+            renderList();
+            scrollToBottom();
+        }
+
+        // Изменение
+        function editItem() {
+            if (selectedIndex === null) {
+                alert("Сначала выберите правило из списка.");
+                return;
+            }
+            editIndex = selectedIndex;
+            const input = document.getElementById("item-input");
+            input.value = data[currentTab][selectedIndex];
+            input.focus();
+            document.getElementById("btn-add").textContent = "Сохранить изменения";
+        }
+
+        // Удаление
+        function deleteItem() {
+            if (selectedIndex === null) {
+                alert("Сначала выберите правило из списка.");
+                return;
+            }
+            data[currentTab].splice(selectedIndex, 1);
+            cancelEdit();
+            saveData();
+            renderList();
+        }
+
+        // Отмена редактирования
+        function cancelEdit() {
+            editIndex = null;
+            selectedIndex = null;
+            document.getElementById("item-input").value = "";
+            document.getElementById("btn-add").textContent = "Добавить / Сохранить";
+            document.querySelectorAll(".list-item").forEach(el => el.classList.remove("selected"));
+        }
+
+        // Добавление вкладки
+        function newTab() {
+            const name = prompt("Название новой памятки:");
+            if (name === null) return;
+            
+            const trimmed = name.trim();
+            if (!trimmed) return alert("Название не может быть пустым.");
+            if (data[trimmed]) return alert("Такая памятка уже существует.");
+
+            data[trimmed] = [];
+            currentTab = trimmed;
+            saveData();
+            renderTabs();
+            renderList();
+        }
+
+        // Переименование вкладки
+        function renameTab() {
+            const newName = prompt("Новое название:", currentTab);
+            if (newName === null) return;
+
+            const trimmed = newName.trim();
+            if (!trimmed || trimmed === currentTab) return;
+            if (data[trimmed]) return alert("Такая памятка уже существует.");
+
+            // Чтобы сохранить порядок вкладок, пересобираем объект
+            const newData = {};
+            for (let key in data) {
+                if (key === currentTab) {
+                    newData[trimmed] = data[key];
+                } else {
+                    newData[key] = data[key];
+                }
+            }
+            data = newData;
+            currentTab = trimmed;
+            
+            saveData();
+            renderTabs();
+        }
+
+        // Удаление вкладки
+        function deleteTab() {
+            if (Object.keys(data).length <= 1) {
+                alert("Нельзя удалить последнюю памятку.");
+                return;
+            }
+            if (!confirm(`Удалить памятку «${currentTab}»?`)) return;
+
+            delete data[currentTab];
+            currentTab = Object.keys(data)[0]; // Переключаемся на первую доступную
+            
+            saveData();
+            renderTabs();
+            renderList();
+        }
+
+        // Прокрутка списка вниз при добавлении
+        function scrollToBottom() {
+            const container = document.getElementById("list-container");
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Поддержка нажатия Enter в поле ввода
+        document.getElementById("item-input").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                addOrSaveItem();
+            }
+        });
+
+        // Запуск
+        init();
+    </script>
+</body>
+</html>
