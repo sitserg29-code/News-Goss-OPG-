@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dragnirs Generator 2.1.5 — Discord GOS</title>
+  <title>Grand News 2.1.7 — Discord GOS</title>
   <style>
     :root {
       --cyan: #00d4c8;
@@ -753,7 +753,7 @@
     .field-hint{font-size:11px;color:var(--muted);margin-top:4px}
     @media(max-width:520px){.v2-grid{grid-template-columns:1fr}.v2-tools{flex-direction:column}.v2-tools input,.v2-tools select{width:100%}}
 
-    /* 2.1.5: editor history controls; mobile bottom dock removed */
+    /* 2.1.7: editor history controls; mobile bottom dock removed */
     .editor-history-tools{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
     .editor-history-tools button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:8px 12px;font-weight:600}
 
@@ -764,7 +764,7 @@
     <div class="header-left">
       <button class="menu-btn" id="menuBtn">☰</button>
       <div class="logo">G</div>
-      <div class="header-title">DRAGNIRS GENERATOR <small style="color:#00d4c8;font-size:10px;">2.1.5</small></div>
+      <div class="header-title">GRAND NEWS <small style="color:#00d4c8;font-size:10px;">2.1.7</small></div>
     </div>
     <div class="header-right">
       <div class="admin-badge">
@@ -961,7 +961,7 @@
         </div>
       </div>
       <div id="page-ai" class="card hidden">
-        <div class="card-header"><div class="card-title">Dragnirs AI</div></div>
+        <div class="card-header"><div class="card-title">Grand News AI</div></div>
         <div class="card-body">
           <div class="v2-panel"><h3>ИИ-помощник для объявлений</h3><p class="v2-note">ИИ может составить объявление, исправить ошибки, сократить или улучшить текст. Для реальных ответов нужен защищённый серверный API-посредник.</p></div>
           <div class="form-group"><label class="form-label">Что нужно сделать?</label><select id="aiTask"><option value="create">Создать объявление</option><option value="improve">Улучшить текст</option><option value="proofread">Исправить ошибки</option><option value="shorten">Сократить</option><option value="expand">Расширить</option></select></div>
@@ -974,12 +974,12 @@
         </div>
       </div>
       <div id="page-settings" class="card hidden">
-        <div class="card-header"><div class="card-title">Настройки Dragnirs Generator</div></div>
+        <div class="card-header"><div class="card-title">Настройки Grand News</div></div>
         <div class="card-body">
           <div class="v2-panel"><h3>Оформление</h3><div class="form-group"><label class="form-label">Тема сайта</label><select id="themeSelect"><option value="teal">Бирюзовая</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div></div>
           <div class="v2-panel"><h3>Подключение ИИ</h3><div class="form-group"><label class="form-label">URL защищённого API-посредника</label><input id="aiEndpoint" type="url" placeholder="https://your-server.example/api/generate"></div><p class="v2-note">Сюда указывается адрес собственного backend-сервера. API-ключ хранится только на сервере, не в браузере.</p><button class="btn btn-secondary mt-2" id="saveAiEndpointBtn">Сохранить адрес</button></div>
           <div class="v2-panel"><h3>Резервная копия</h3><p class="v2-note">Экспортируются роли, история, пользовательские шаблоны, избранное, черновики и настройки сайта из этого браузера.</p><div class="btn-row mt-2"><button class="btn btn-primary" id="exportDataBtn">Экспортировать данные</button><button class="btn btn-secondary" id="importDataBtn">Импортировать данные</button><input id="importDataFile" type="file" accept="application/json" class="hidden"></div></div>
-          <div class="v2-panel"><h3>О версии</h3><p><b>Dragnirs Generator 2.1.5</b></p><p class="v2-note">Версия 2.1.5: убрана нижняя мобильная панель; поля тэгов и Discord ID принимают произвольный текст; выбор роли подсвечивается её цветом, в том числе в тёмной теме. Добавлены 16 шаблонов для четырёх ОПГ и 6 шаблонов объявлений о сроках, назначениях, снятии и передаче постов.</p></div>
+          <div class="v2-panel"><h3>О версии</h3><p><b>Grand News 2.1.7</b></p><p class="v2-note">Версия 2.1.7: добавлен шаблон дня открытых дверей с выбором одной из восьми ролей фракций и настраиваемым временем окончания; роли добавляются в список ролей без удаления пользовательских; убрана нижняя мобильная панель; поля тэгов и Discord ID принимают произвольный текст; выбор роли подсвечивается её цветом, в том числе в тёмной теме. Добавлены роль ВЧ в список ролей и отдельный шаблон назначения лидера ВЧ; сохранены шаблоны ОПГ и объявления о сроках, назначениях, снятии и передаче постов.</p></div>
         </div>
       </div>
     </main>
@@ -1133,6 +1133,17 @@
     // ===== User-provided leadership announcement templates =====
     const userAnnouncementTemplates = [
       {
+        id: 'day_open_doors',
+        name: 'День открытых дверей',
+        desc: 'Объявление о дне открытых дверей для выбранной области',
+        fields: [
+          {key:'area_role',label:'Роль области / фракции',default:'<@&1177673483522691183>'},
+          {key:'end_time',label:'Время окончания приёма',default:'22:00'},
+          {key:'citizen_role',label:'Роль гражданина (в конце)',default:'<@&1177673490053214208>'}
+        ],
+        template: `**<:glogs:1318518973901570069>  Доброго времени суток, уважаемые игроки 29-го сервера! **\n__Спешу сообщить, что сегодня в {area_role} проходит день открытых дверей! <:emojiv11:1569001160575295549>   __\n\n***Принимайте участие в принятии решений и улучшении области. Испытайте себя в чем-то новом. ***\n\n***Прием будет проходить до {end_time}***\n|| {citizen_role} ||`
+      },
+      {
         id: 'leadership_second_term_citizen',
         name: 'Перевод на второй срок',
         desc: 'Лидер отстоял первый срок, переводится на второй; отдельный тег гражданина в конце',
@@ -1187,10 +1198,10 @@
       },
       {
         id: 'leadership_appointment_single',
-        name: 'Назначение лидера',
-        desc: 'Назначение одного лидера по итогам обзвона',
+        name: 'Назначение лидера ВЧ',
+        desc: 'Назначение лидера Воинской Части по итогам обзвона',
         fields: [
-          {key:'role',label:'Роль / пост',default:'<@&1177673467148124160>'},
+          {key:'role',label:'Роль ВЧ',default:'<@&1177673467148124160>'},
           {key:'leader',label:'Тэг / ник нового лидера или Discord ID',default:'',type:'user_id'},
           {key:'wish',label:'Пожелание',default:'Желаем ему успешного срока лидера. Вы можете поздравить его в общем чате!'},
           {key:'freeze',label:'Текст заморозки',default:'Фракция заморожена на 24 часа'},
@@ -1263,13 +1274,17 @@
 
     // Default roles with real Discord IDs
     const defaultRoles = [
+      { text: "Правительство", id: "1177673479991078914", color: "#f59e0b" },
+      { text: "ФСБ", id: "1177673481555546303", color: "#5865F2" },
+      { text: "МВД-А", id: "1177673482587353168", color: "#3b82f6" },
+      { text: "МВД-Ю", id: "1177673483522691183", color: "#3b82f6" },
+      { text: "Воинская часть", id: "1177673484613201920", color: "#3b82f6" },
+      { text: "МЗ-А", id: "1177673485540147260", color: "#ed4245" },
+      { text: "МЗ-Ю", id: "1177673487813459988", color: "#ed4245" },
+      { text: "СМИ", id: "1177673488958509126", color: "#f97316" },
+      { text: "Воинская часть (ВЧ)", id: "1177673467148124160", color: "#3b82f6" },
       { text: "Лидер ФСБ", id: "1177673463197077515", color: "#5865F2" },
-      { text: "Право", id: "1177673462182060144", color: "#57F287" },
-      { text: "МВД-А", id: "1177673464736399481", color: "#3b82f6" },
-      { text: "МВД-Ю", id: "1177673465885622353", color: "#3b82f6" },
-      { text: "МЗ-А", id: "1177673468532244490", color: "#ed4245" },
-      { text: "МЗ-Ю", id: "1177673469157199965", color: "#ed4245" },
-      { text: "СМИ", id: "1177673470176411720", color: "#f97316" }
+      { text: "Право", id: "1177673462182060144", color: "#57F287" }
     ];
 
     // State
@@ -1282,10 +1297,15 @@
     if (!savedMentions || !Array.isArray(savedMentions)) {
       savedMentions = [...defaultRoles];
     } else {
-      // Merge defaults if missing (by ID)
+      // Merge defaults by ID; update known built-in role labels to their supplied IDs.
       defaultRoles.forEach(def => {
-        const exists = savedMentions.some(m => m.id === def.id);
-        if (!exists) savedMentions.push(def);
+        const sameLabel = savedMentions.find(m => m.text === def.text);
+        if (sameLabel) {
+          sameLabel.id = def.id;
+          sameLabel.color = def.color;
+        } else if (!savedMentions.some(m => m.id === def.id)) {
+          savedMentions.push(def);
+        }
       });
     }
     localStorage.setItem("gos_mentions", JSON.stringify(savedMentions));
@@ -1891,8 +1911,8 @@
 
     // Backup and restore
     document.getElementById('exportDataBtn')?.addEventListener('click',()=>{
-      const payload={version:'2.1.5',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,editorDraft:localStorage.getItem('dragnirs_editor_draft')||'',theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
-      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-2.1.5-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
+      const payload={version:'2.1.7',exportedAt:new Date().toISOString(),mentions:savedMentions,history,userTemplates,favorites:favoriteTemplates,drafts:templateDrafts,editorDraft:localStorage.getItem('dragnirs_editor_draft')||'',theme:localStorage.getItem(V2_KEYS.theme)||'teal'};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Dragnirs-Generator-2.1.7-backup.json';a.click();URL.revokeObjectURL(url);showToast('Резервная копия создана');
     });
     document.getElementById('importDataBtn')?.addEventListener('click',()=>document.getElementById('importDataFile').click());
     document.getElementById('importDataFile')?.addEventListener('change',async e=>{
@@ -1909,4 +1929,4 @@
 
   </script>
 </body>
-              </html>
+  </html>
